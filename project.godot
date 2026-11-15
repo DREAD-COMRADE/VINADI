@@ -27,7 +27,7 @@ window/handheld/orientation=6
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/virtual_joystick_DX/plugin.cfg")
+enabled=PackedStringArray("res://addons/godot_3d_cursor/plugin.cfg", "res://addons/virtual_joystick_DX/plugin.cfg")
 
 [input]
 
@@ -89,3 +89,4 @@ rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+occlusion_culling/use_occlusion_culling=true

@@ -12,7 +12,7 @@ extends CharacterBody3D
 # ── Movement ──────────────────────────────────────────────────────────────────
 @export_group("Movement")
 @export var walk_speed:            float = 4.5
-@export var sprint_speed:          float = 7.0
+@export var sprint_speed:          float = 9.0
 @export var crouch_speed:          float = 2.2
 @export var acceleration:          float = 8.0
 @export var friction:              float = 6.0

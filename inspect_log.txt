@@ -1,0 +1,68 @@
+=== INSPECT START ===
+--- Searching for wall_4x4_224 nodes ---
+Found count: 4
+
+Found node: 
+MeshInstance3D transform: [X: (-1.0, 0.000001, 0.0), Y: (0.0, 0.0, -0.5), Z: (-0.0, -2.0, 0.0), O: (0.05, -4.0, 0.0)]
+Mesh AABB: [P: (0.0, -0.0, -2.0), S: (2.0, 0.00001, 2.0)]
+  Child: StaticBody3D (StaticBody3D)
+    Child transform: [X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (1.0, 0.000005, -1.0)]
+    Grandchild: CollisionShape3D (CollisionShape3D)
+      Transform: [X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]
+      Shape: (res://world/world.tscn::BoxShape3D_j3kj8):<BoxShape3D#-9223371999978453428>
+      BoxShape3D size: (2.0, 0.001, 2.0)
+  Parent: stair_006 (MeshInstance3D)
+    Parent transform: [X: (2.0, 0.0, 0.0), Y: (0.0, 0.0, 1.0), Z: (0.0, -2.0, 0.0), O: (19.0, -4.0, 20.0)]
+    Sibling: wall_4x4_243 (MeshInstance3D)
+    Sibling: StaticBody3D (StaticBody3D)
+      Sibling collision shape: (res://world/world.tscn::ConvexPolygonShape3D_jk722):<ConvexPolygonShape3D#-9223371999961676211>
+        Convex points: [(0.0, -4.0, -0.25372), (0.0, -4.0, 0.0), (0.0, 0.0, -0.25372), (1.746281, -4.0, -2.0), (2.0, -4.0, -2.0), (0.0, 0.0, 0.0), (1.746281, 0.0, -2.0), (1.999805, 0.0, -2.0)]
+
+Found node: 
+MeshInstance3D transform: [X: (-1.0, 0.000001, 0.0), Y: (0.0, 0.0, -0.5), Z: (-0.0, -2.0, 0.0), O: (0.05, -4.0, 0.0)]
+Mesh AABB: [P: (0.0, -0.0, -2.0), S: (2.0, 0.00001, 2.0)]
+  Child: StaticBody3D (StaticBody3D)
+    Child transform: [X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (1.0, 0.000005, -1.0)]
+    Grandchild: CollisionShape3D (CollisionShape3D)
+      Transform: [X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]
+      Shape: (res://world/world.tscn::BoxShape3D_j3kj8):<BoxShape3D#-9223371999978453428>
+      BoxShape3D size: (2.0, 0.001, 2.0)
+  Parent: stair_007 (MeshInstance3D)
+    Parent transform: [X: (2.0, 0.0, 0.0), Y: (0.0, 0.0, 1.0), Z: (0.0, -2.0, 0.0), O: (19.0, -4.0, 16.0)]
+    Sibling: StaticBody3D (StaticBody3D)
+      Sibling collision shape: (res://world/world.tscn::ConvexPolygonShape3D_j3kj8):<ConvexPolygonShape3D#-9223372000028785079>
+        Convex points: [(1.491747, -4.030951, -1.841009), (0.032032, 0.030951, 0.063492), (-0.031336, 0.030951, 0.063492), (2.063492, 0.030951, -2.031746), (2.063492, -4.030951, -1.968167), (0.032032, -4.030951, 0.063492), (0.158972, 0.030951, -0.508104), (-0.031336, -4.030951, -0.254198), (1.745833, 0.030951, -2.031746), (2.063492, 0.030951, -1.968167), (1.745833, -4.030951, -2.031746), (0.158972, -4.030951, -0.508104), (1.491747, 0.030951, -1.841009), (-0.031336, 0.030951, -0.254198), (2.063492, -4.030951, -2.031746), (-0.031336, -4.030951, 0.063492)]
+    Sibling: wall_4x4_243 (MeshInstance3D)
+
+Found node: 
+MeshInstance3D transform: [X: (-1.0, 0.000001, 0.0), Y: (0.0, 0.0, -0.5), Z: (-0.0, -2.0, 0.0), O: (0.05, -4.0, 0.0)]
+Mesh AABB: [P: (0.0, -0.0, -2.0), S: (2.0, 0.00001, 2.0)]
+  Child: StaticBody3D (StaticBody3D)
+    Child transform: [X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (1.0, 0.000005, -1.0)]
+    Grandchild: CollisionShape3D (CollisionShape3D)
+      Transform: [X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]
+      Shape: (res://world/world.tscn::BoxShape3D_j3kj8):<BoxShape3D#-9223371999978453428>
+      BoxShape3D size: (2.0, 0.001, 2.0)
+  Parent: stair_008 (MeshInstance3D)
+    Parent transform: [X: (-0.0, 0.0, 2.0), Y: (-1.0, 0.0, -0.0), Z: (0.0, -2.0, 0.0), O: (-13.0, -3.0, 5.0)]
+    Sibling: wall_4x4_243 (MeshInstance3D)
+    Sibling: StaticBody3D (StaticBody3D)
+      Sibling collision shape: (res://world/world.tscn::ConvexPolygonShape3D_jk722):<ConvexPolygonShape3D#-9223371999961676211>
+        Convex points: [(0.0, -4.0, -0.25372), (0.0, -4.0, 0.0), (0.0, 0.0, -0.25372), (1.746281, -4.0, -2.0), (2.0, -4.0, -2.0), (0.0, 0.0, 0.0), (1.746281, 0.0, -2.0), (1.999805, 0.0, -2.0)]
+
+Found node: 
+MeshInstance3D transform: [X: (-1.0, 0.000001, 0.0), Y: (0.0, 0.0, -0.5), Z: (-0.0, -2.0, 0.0), O: (0.05, -4.0, 0.0)]
+Mesh AABB: [P: (0.0, -0.0, -2.0), S: (2.0, 0.00001, 2.0)]
+  Child: StaticBody3D (StaticBody3D)
+    Child transform: [X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (1.0, 0.000005, -1.0)]
+    Grandchild: CollisionShape3D (CollisionShape3D)
+      Transform: [X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]
+      Shape: (res://world/world.tscn::BoxShape3D_j3kj8):<BoxShape3D#-9223371999978453428>
+      BoxShape3D size: (2.0, 0.001, 2.0)
+  Parent: stair_009 (MeshInstance3D)
+    Parent transform: [X: (-0.0, 0.0, 2.0), Y: (-1.0, 0.0, -0.0), Z: (0.0, -2.0, 0.0), O: (-9.0, -3.0, 5.0)]
+    Sibling: StaticBody3D (StaticBody3D)
+      Sibling collision shape: (res://world/world.tscn::ConvexPolygonShape3D_j3kj8):<ConvexPolygonShape3D#-9223372000028785079>
+        Convex points: [(1.491747, -4.030951, -1.841009), (0.032032, 0.030951, 0.063492), (-0.031336, 0.030951, 0.063492), (2.063492, 0.030951, -2.031746), (2.063492, -4.030951, -1.968167), (0.032032, -4.030951, 0.063492), (0.158972, 0.030951, -0.508104), (-0.031336, -4.030951, -0.254198), (1.745833, 0.030951, -2.031746), (2.063492, 0.030951, -1.968167), (1.745833, -4.030951, -2.031746), (0.158972, -4.030951, -0.508104), (1.491747, 0.030951, -1.841009), (-0.031336, 0.030951, -0.254198), (2.063492, -4.030951, -2.031746), (-0.031336, -4.030951, 0.063492)]
+    Sibling: wall_4x4_243 (MeshInstance3D)
+=== INSPECT DONE ===

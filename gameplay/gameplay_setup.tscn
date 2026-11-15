@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/gameplay_setup.gd" id="1_xvt6q"]
+[ext_resource type="PackedScene" path="res://objects/player_start.tscn" id="2_trtw8"]
+[ext_resource type="Script" path="res://objects/player_start.gd" id="3_52lgb"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="4_xk34v"]
+[ext_resource type="Script" path="res://player/player.gd" id="5_kloqo"]
+[ext_resource type="Script" path="res://ui/game_ui.gd" id="6_0tuit"]
+[ext_resource type="PackedScene" path="res://ui/ui.tscn" id="7_d1a81"]
+[ext_resource type="Script" path="res://ui/ui.gd" id="8_rq62u"]
+[ext_resource type="PackedScene" path="res://ui/touch_controls.tscn" id="9_4beyn"]
+[ext_resource type="Script" path="res://ui/touch_controls.gd" id="10_k5uep"]
+[ext_resource type="Script" path="res://ui/debug_panel.gd" id="11_e0jdl"]
+[ext_resource type="AudioStream" path="res://assets/VINADI_theme.wav" id="12_fwkuy"]
+
+[node name="GameplaySetup" type="Node3D" unique_id=361485910]
+script = ExtResource("1_xvt6q")
+
+[node name="PlayerStart" type="Marker3D" parent="." unique_id=435568296 instance=ExtResource("2_trtw8")]
+script = ExtResource("3_52lgb")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1585253277 instance=ExtResource("4_xk34v")]
+script = ExtResource("5_kloqo")
+
+[node name="GameUI" type="CanvasLayer" parent="." unique_id=1192440451]
+script = ExtResource("6_0tuit")
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1811536948 instance=ExtResource("7_d1a81")]
+layer = 5
+script = ExtResource("8_rq62u")
+
+[node name="TouchControls" type="CanvasLayer" parent="." unique_id=245907848 instance=ExtResource("9_4beyn")]
+process_mode = 3
+layer = 8
+script = ExtResource("10_k5uep")
+
+[node name="DebugPanel" type="CanvasLayer" parent="." unique_id=450383692]
+script = ExtResource("11_e0jdl")
+
+[node name="InGameMusicPlayer" type="AudioStreamPlayer" parent="." unique_id=1838951278]
+process_mode = 3
+stream = ExtResource("12_fwkuy")
+volume_db = -4.0
+autoplay = true

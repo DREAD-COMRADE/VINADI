@@ -1,0 +1,12 @@
+[gd_resource type="ORMMaterial3D" format=3 uid="uid://bs0oyexcqw76b"]
+
+[ext_resource type="Texture2D" uid="uid://cje0cjdwfs6cm" path="res://Textures/Cast Concrete Wall Blocks/Cast Concrete Wall Blocks_BaseColor.png" id="1_b75o7"]
+[ext_resource type="Texture2D" uid="uid://bp24qll8ey5qk" path="res://Textures/Cast Concrete Wall Blocks/Cast Concrete Wall Blocks_Normal.png" id="2_eanf7"]
+[ext_resource type="Texture2D" uid="uid://b6ty1b8ckc413" path="res://Textures/Cast Concrete Wall Blocks/Cast Concrete Wall Blocks_ORM.png" id="3_wf5q1"]
+
+[resource]
+albedo_texture = ExtResource("1_b75o7")
+orm_texture = ExtResource("3_wf5q1")
+normal_enabled = true
+normal_scale = -1.75
+normal_texture = ExtResource("2_eanf7")

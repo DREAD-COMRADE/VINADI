@@ -1,0 +1,13 @@
+[gd_resource type="ORMMaterial3D" format=3 uid="uid://de44tk5vrcf4k"]
+
+[ext_resource type="Texture2D" uid="uid://cfypo387bri5x" path="res://Textures/Weathered Rusty Shutter/Weathered Rusty Shutter_BaseColor.png" id="1_yt54r"]
+[ext_resource type="Texture2D" uid="uid://dtsa2m68ryo1i" path="res://Textures/Weathered Rusty Shutter/Weathered Rusty Shutter_Normal.png" id="2_55566"]
+[ext_resource type="Texture2D" uid="uid://c4pu85lt30g6s" path="res://Textures/Weathered Rusty Shutter/Weathered Rusty Shutter_ORM.png" id="3_120pp"]
+
+[resource]
+cull_mode = 2
+albedo_texture = ExtResource("1_yt54r")
+orm_texture = ExtResource("3_120pp")
+normal_enabled = true
+normal_scale = -2.65
+normal_texture = ExtResource("2_55566")

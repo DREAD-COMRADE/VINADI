@@ -1,0 +1,12 @@
+[gd_resource type="ORMMaterial3D" format=3 uid="uid://brr6x7ru48kwn"]
+
+[ext_resource type="Texture2D" uid="uid://db741tr101v5d" path="res://Textures/Flooring Concrete/Flooring Concrete_BaseColor.png" id="1_p80rs"]
+[ext_resource type="Texture2D" uid="uid://cekhyqxwieg1c" path="res://Textures/Flooring Concrete/Flooring Concrete_Normal.png" id="2_ewueh"]
+[ext_resource type="Texture2D" uid="uid://b2vr2vugusjk8" path="res://Textures/Flooring Concrete/Flooring Concrete_ORM.png" id="3_fnenn"]
+
+[resource]
+albedo_texture = ExtResource("1_p80rs")
+orm_texture = ExtResource("3_fnenn")
+normal_enabled = true
+normal_scale = 1.41
+normal_texture = ExtResource("2_ewueh")

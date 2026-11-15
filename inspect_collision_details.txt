@@ -1,0 +1,96 @@
+
+==========================================
+Node name: wall_4x4_224
+Parent name: stair_006
+wall_4x4_224 accum transform: [X: (-2.0, 0.0, 0.000001), Y: (0.0, 1.0, 0.0), Z: (-0.000001, 0.0, -2.0), O: (19.1, -4.0, 16.0)]
+  origin: (19.1, -4.0, 16.0)
+  basis scale: (2.0, 1.0, 2.0)
+  basis rotation: (0.0, -3.141592, 0.0)
+  StaticBody3D accum transform: [X: (-2.0, 0.0, 0.000001), Y: (0.0, 1.0, 0.0), Z: (-0.000001, 0.0, -2.0), O: (17.1, -3.999995, 18.0)]
+    origin: (17.1, -3.999995, 18.0)
+    CollisionShape3D accum transform: [X: (-2.0, 0.0, 0.000001), Y: (0.0, 1.0, 0.0), Z: (-0.000001, 0.0, -2.0), O: (17.1, -3.999995, 18.0)]
+      origin: (17.1, -3.999995, 18.0)
+      basis scale: (2.0, 1.0, 2.0)
+      BoxShape3D local size: (2.0, 0.001, 2.0)
+      BoxShape3D world effective size: (4.0, 0.001, 4.0)
+      World AABB min: (15.1, -4.000495, 16.0) max: (19.1, -3.999495, 20.0)
+--- Parent: stair_006 collisions ---
+Parent accum transform origin: (19.0, -4.0, 20.0)
+  Parent StaticBody CollisionShape: CollisionShape3D type: ConvexPolygonShape3D
+    Origin: (19.0, -4.0, 20.0)
+    World Bounds: min (19.0, -4.0, 16.0) max (23.0, 0.0, 20.0)
+  Sibling Mesh: wall_4x4_243 origin: (11.1, -8.0, 20.0)
+    Sibling Col: CollisionShape3D type: ConvexPolygonShape3D
+      World Bounds: min (11.03733, -8.126984, 15.96905) max (15.22698, -3.936508, 20.03095)
+
+==========================================
+Node name: wall_4x4_224
+Parent name: stair_007
+wall_4x4_224 accum transform: [X: (-2.0, 0.0, 0.000001), Y: (0.0, 1.0, 0.0), Z: (-0.000001, 0.0, -2.0), O: (19.1, -4.0, 12.0)]
+  origin: (19.1, -4.0, 12.0)
+  basis scale: (2.0, 1.0, 2.0)
+  basis rotation: (0.0, -3.141592, 0.0)
+  StaticBody3D accum transform: [X: (-2.0, 0.0, 0.000001), Y: (0.0, 1.0, 0.0), Z: (-0.000001, 0.0, -2.0), O: (17.1, -3.999995, 14.0)]
+    origin: (17.1, -3.999995, 14.0)
+    CollisionShape3D accum transform: [X: (-2.0, 0.0, 0.000001), Y: (0.0, 1.0, 0.0), Z: (-0.000001, 0.0, -2.0), O: (17.1, -3.999995, 14.0)]
+      origin: (17.1, -3.999995, 14.0)
+      basis scale: (2.0, 1.0, 2.0)
+      BoxShape3D local size: (2.0, 0.001, 2.0)
+      BoxShape3D world effective size: (4.0, 0.001, 4.0)
+      World AABB min: (15.1, -4.000495, 12.0) max: (19.1, -3.999495, 16.0)
+--- Parent: stair_007 collisions ---
+Parent accum transform origin: (19.0, -4.0, 16.0)
+  Parent StaticBody CollisionShape: CollisionShape3D type: ConvexPolygonShape3D
+    Origin: (19.0, -4.0, 16.0)
+    World Bounds: min (18.93733, -4.126984, 11.96905) max (23.12698, 0.063492, 16.03095)
+  Sibling Mesh: wall_4x4_243 origin: (11.1, -8.0, 16.0)
+    Sibling Col: CollisionShape3D type: ConvexPolygonShape3D
+      World Bounds: min (11.03733, -8.126984, 11.96905) max (15.22698, -3.936508, 16.03095)
+
+==========================================
+Node name: wall_4x4_224
+Parent name: stair_008
+wall_4x4_224 accum transform: [X: (-0.000001, 0.0, -2.0), Y: (0.0, 1.0, 0.0), Z: (2.0, 0.0, -0.000001), O: (-9.0, -3.0, 5.1)]
+  origin: (-9.0, -3.0, 5.1)
+  basis scale: (2.0, 1.0, 2.0)
+  basis rotation: (0.0, 1.570797, 0.0)
+  StaticBody3D accum transform: [X: (-0.000001, 0.0, -2.0), Y: (0.0, 1.0, 0.0), Z: (2.0, 0.0, -0.000001), O: (-11.0, -2.999995, 3.100001)]
+    origin: (-11.0, -2.999995, 3.100001)
+    CollisionShape3D accum transform: [X: (-0.000001, 0.0, -2.0), Y: (0.0, 1.0, 0.0), Z: (2.0, 0.0, -0.000001), O: (-11.0, -2.999995, 3.100001)]
+      origin: (-11.0, -2.999995, 3.100001)
+      basis scale: (2.0, 1.0, 2.0)
+      BoxShape3D local size: (2.0, 0.001, 2.0)
+      BoxShape3D world effective size: (4.0, 0.001, 4.0)
+      World AABB min: (-13.0, -3.000495, 1.100001) max: (-9.0, -2.999495, 5.100001)
+--- Parent: stair_008 collisions ---
+Parent accum transform origin: (-13.0, -3.0, 5.0)
+  Parent StaticBody CollisionShape: CollisionShape3D type: ConvexPolygonShape3D
+    Origin: (-13.0, -3.0, 5.0)
+    World Bounds: min (-13.0, -3.0, 5.0) max (-9.0, 1.0, 9.000001)
+  Sibling Mesh: wall_4x4_243 origin: (-13.0, -7.0, -2.9)
+    Sibling Col: CollisionShape3D type: ConvexPolygonShape3D
+      World Bounds: min (-13.03095, -7.126984, -2.962672) max (-8.969049, -2.936508, 1.226985)
+
+==========================================
+Node name: wall_4x4_224
+Parent name: stair_009
+wall_4x4_224 accum transform: [X: (-0.000001, 0.0, -2.0), Y: (0.0, 1.0, 0.0), Z: (2.0, 0.0, -0.000001), O: (-5.0, -3.0, 5.1)]
+  origin: (-5.0, -3.0, 5.1)
+  basis scale: (2.0, 1.0, 2.0)
+  basis rotation: (0.0, 1.570797, 0.0)
+  StaticBody3D accum transform: [X: (-0.000001, 0.0, -2.0), Y: (0.0, 1.0, 0.0), Z: (2.0, 0.0, -0.000001), O: (-7.0, -2.999995, 3.100001)]
+    origin: (-7.0, -2.999995, 3.100001)
+    CollisionShape3D accum transform: [X: (-0.000001, 0.0, -2.0), Y: (0.0, 1.0, 0.0), Z: (2.0, 0.0, -0.000001), O: (-7.0, -2.999995, 3.100001)]
+      origin: (-7.0, -2.999995, 3.100001)
+      basis scale: (2.0, 1.0, 2.0)
+      BoxShape3D local size: (2.0, 0.001, 2.0)
+      BoxShape3D world effective size: (4.0, 0.001, 4.0)
+      World AABB min: (-9.0, -3.000495, 1.100001) max: (-5.0, -2.999495, 5.100001)
+--- Parent: stair_009 collisions ---
+Parent accum transform origin: (-9.0, -3.0, 5.0)
+  Parent StaticBody CollisionShape: CollisionShape3D type: ConvexPolygonShape3D
+    Origin: (-9.0, -3.0, 5.0)
+    World Bounds: min (-9.030951, -3.126984, 4.937328) max (-4.969049, 1.063492, 9.126984)
+  Sibling Mesh: wall_4x4_243 origin: (-9.0, -7.0, -2.9)
+    Sibling Col: CollisionShape3D type: ConvexPolygonShape3D
+      World Bounds: min (-9.030951, -7.126984, -2.962672) max (-4.969049, -2.936508, 1.226985)

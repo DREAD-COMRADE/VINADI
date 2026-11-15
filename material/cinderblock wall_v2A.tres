@@ -1,0 +1,12 @@
+[gd_resource type="ORMMaterial3D" format=3 uid="uid://d4kfh580fqvdi"]
+
+[ext_resource type="Texture2D" uid="uid://dht6eq5kf3s3v" path="res://Textures/cinderblock wall_v2A/cinderblock wall_v2A_basecolor.png" id="1_apsws"]
+[ext_resource type="Texture2D" uid="uid://c8bd8jxccbmii" path="res://Textures/cinderblock wall_v2A/Cinderblock Wall v2_Normal.png" id="2_3np2n"]
+[ext_resource type="Texture2D" uid="uid://btwkdkt2xwm5m" path="res://Textures/cinderblock wall_v2A/cinderblock wall_v2A_ORM.png" id="3_maid1"]
+
+[resource]
+albedo_texture = ExtResource("1_apsws")
+orm_texture = ExtResource("3_maid1")
+normal_enabled = true
+normal_scale = -2.21
+normal_texture = ExtResource("2_3np2n")

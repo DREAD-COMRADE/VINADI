@@ -1,0 +1,306 @@
+[gd_scene format=3 uid="uid://bgkkxxfnbr8uh"]
+
+[ext_resource type="Texture2D" uid="uid://dhp4cyy0sicvt" path="res://assets/architecture/vinadi_modular asset_Untitled.png" id="1_n2smx"]
+[ext_resource type="Texture2D" uid="uid://d267fu21mrmyw" path="res://assets/architecture/vindai_wall_4x8_Untitled.png" id="2_n2smx"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pt60r"]
+resource_name = "Material.001"
+cull_mode = 2
+albedo_texture = ExtResource("1_n2smx")
+roughness = 0.5
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_u4hhk"]
+_surfaces = [{
+"aabb": AABB(0, -4.371139e-08, -2, 2, 1e-05, 2),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 0, 0, 3, 0, 1, 0),
+"name": "Material.001",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 0, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ix80l"]
+resource_name = "vinadi_modular asset_Plane"
+_surfaces = [{
+"aabb": AABB(0, -4.371139e-08, -2, 2, 1e-05, 2),
+"attribute_data": PackedByteArray(0, 0, 255, 255, 255, 255, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 0, 0, 3, 0, 1, 0),
+"material": SubResource("StandardMaterial3D_pt60r"),
+"name": "Material.001",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 0, 0, 255, 255, 255, 191, 255, 255, 0, 0, 0, 0, 255, 191, 255, 255, 0, 0, 255, 255, 255, 191, 0, 0, 0, 0, 0, 0, 255, 191, 255, 255, 255, 127, 255, 255, 255, 127, 255, 255, 255, 127, 255, 255, 255, 127)
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_u4hhk")
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_xy1uo"]
+data = PackedVector3Array(0, 0, 0, 2, 0, -2, 2, 0, 0, 0, 0, 0, 0, 0, -2, 2, 0, -2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ddc0k"]
+resource_name = "Material.002"
+cull_mode = 2
+albedo_texture = ExtResource("1_n2smx")
+roughness = 0.5
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_aqxoo"]
+_surfaces = [{
+"aabb": AABB(0, -4.371139e-08, -2, 2, 1e-05, 2),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 0, 0, 3, 0, 1, 0),
+"name": "Material.002",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 0, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_mseuc"]
+resource_name = "vinadi_modular asset_Plane_001"
+_surfaces = [{
+"aabb": AABB(0, -4.371139e-08, -2, 2, 1e-05, 2),
+"attribute_data": PackedByteArray(255, 127, 255, 255, 255, 255, 255, 63, 255, 255, 255, 255, 255, 127, 255, 63),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 0, 0, 3, 0, 1, 0),
+"material": SubResource("StandardMaterial3D_ddc0k"),
+"name": "Material.002",
+"primitive": 3,
+"uv_scale": Vector4(2, 2, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 0, 0, 255, 255, 255, 191, 255, 255, 0, 0, 0, 0, 255, 191, 255, 255, 0, 0, 255, 255, 255, 191, 0, 0, 0, 0, 0, 0, 255, 191, 255, 255, 255, 127, 255, 255, 255, 127, 255, 255, 255, 127, 255, 255, 255, 127)
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_aqxoo")
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_6l0ad"]
+data = PackedVector3Array(0, 0, 0, 2, 0, -2, 2, 0, 0, 0, 0, 0, 0, 0, -2, 2, 0, -2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7luse"]
+resource_name = "Material.003"
+cull_mode = 2
+albedo_texture = ExtResource("1_n2smx")
+roughness = 0.5
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ra41a"]
+_surfaces = [{
+"aabb": AABB(0, -0.7, 1.1920929e-07, 2, 0.7, 0.49999988),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 0, 0, 3, 0, 1, 0),
+"name": "Material.003",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 0, 0, 255, 255, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 0, 0, 255, 255, 0, 0, 0, 0)
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_4pyjs"]
+resource_name = "vinadi_modular asset_Plane_005"
+_surfaces = [{
+"aabb": AABB(0, -0.7, 1.1920929e-07, 2, 0.7, 0.49999988),
+"attribute_data": PackedByteArray(255, 255, 255, 127, 255, 127, 255, 255, 255, 127, 255, 127, 255, 255, 254, 255),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 0, 0, 3, 0, 1, 0),
+"material": SubResource("StandardMaterial3D_7luse"),
+"name": "Material.003",
+"primitive": 3,
+"uv_scale": Vector4(2, 0.5000001, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 255, 255, 255, 255, 0, 0, 255, 255, 255, 255, 0, 0, 255, 255, 0, 0, 255, 255, 255, 127, 15, 159, 255, 127, 15, 159, 255, 127, 15, 159, 255, 127, 15, 159)
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_ra41a")
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_00lfv"]
+data = PackedVector3Array(0, -0.7, 0.5, 2, 0, 0, 2, -0.7, 0.5, 0, -0.7, 0.5, 0, 0, 0, 2, 0, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ax2wr"]
+resource_name = "Material.004"
+cull_mode = 2
+albedo_texture = ExtResource("1_n2smx")
+roughness = 0.5
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_venxu"]
+_surfaces = [{
+"aabb": AABB(0, -0.7, -0.5, 2, 0.7, 0.5000001),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 0, 0, 3, 0, 1, 0),
+"name": "Material.004",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 255, 255, 255, 255, 0, 0, 255, 255, 0, 0, 0, 0, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_wevf7"]
+resource_name = "vinadi_modular asset_Plane_003"
+_surfaces = [{
+"aabb": AABB(0, -0.7, -0.5, 2, 0.7, 0.5000001),
+"attribute_data": PackedByteArray(0, 0, 255, 255, 255, 255, 255, 191, 255, 255, 255, 255, 0, 0, 255, 191),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 0, 0, 3, 0, 1, 0),
+"material": SubResource("StandardMaterial3D_ax2wr"),
+"name": "Material.004",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 255, 255, 255, 255, 185, 230, 255, 255, 0, 0, 0, 0, 185, 230, 255, 255, 255, 255, 255, 255, 185, 230, 0, 0, 0, 0, 0, 0, 185, 230, 255, 255, 255, 127, 255, 255, 255, 127, 255, 255, 255, 127, 255, 255, 255, 127)
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_venxu")
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_ulv8q"]
+data = PackedVector3Array(0, 0, 0, 2, -0.7, -0.5, 2, 0, 0, 0, 0, 0, 0, -0.7, -0.5, 2, -0.7, -0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5l1xu"]
+resource_name = "Material.005"
+cull_mode = 2
+albedo_texture = ExtResource("1_n2smx")
+roughness = 0.5
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_pa51r"]
+_surfaces = [{
+"aabb": AABB(0, -1.6342483e-13, 0, 2, 1e-05, 1),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 0, 0, 3, 0, 1, 0),
+"name": "Material.005",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 0, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_2kyco"]
+resource_name = "vinadi_modular asset_Plane_004"
+_surfaces = [{
+"aabb": AABB(0, -1.6342483e-13, 0, 2, 1e-05, 1),
+"attribute_data": PackedByteArray(0, 0, 255, 191, 255, 255, 255, 63, 255, 255, 255, 191, 0, 0, 255, 63),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 0, 0, 3, 0, 1, 0),
+"material": SubResource("StandardMaterial3D_5l1xu"),
+"name": "Material.005",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 0, 0, 255, 255, 255, 191, 255, 255, 0, 0, 0, 0, 255, 191, 255, 255, 0, 0, 255, 255, 255, 191, 0, 0, 0, 0, 0, 0, 255, 191, 255, 255, 255, 127, 255, 255, 255, 127, 255, 255, 255, 127, 255, 255, 255, 127)
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_pa51r")
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_o8r61"]
+data = PackedVector3Array(0, 0, 1, 2, 0, 0, 2, 0, 1, 0, 0, 1, 0, 0, 0, 2, 0, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jabsu"]
+resource_name = "Material.001"
+cull_mode = 2
+albedo_texture = ExtResource("2_n2smx")
+roughness = 0.5
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_h4415"]
+_surfaces = [{
+"aabb": AABB(0, -4.371139e-08, -2, 2, 1e-05, 2),
+"format": 34896613377,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 0, 0, 3, 0, 1, 0),
+"name": "Material.001",
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 0, 0, 0, 0, 255, 255, 0, 0, 255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}]
+blend_shape_mode = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_mftfb"]
+resource_name = "vindai_wall_4x8_Plane_006"
+_surfaces = [{
+"aabb": AABB(0, -4.371139e-08, -2, 2, 1e-05, 2),
+"attribute_data": PackedByteArray(255, 127, 255, 255, 255, 255, 0, 0, 255, 255, 255, 255, 255, 127, 0, 0),
+"format": 34896613399,
+"index_count": 6,
+"index_data": PackedByteArray(0, 0, 1, 0, 2, 0, 0, 0, 3, 0, 1, 0),
+"material": SubResource("StandardMaterial3D_jabsu"),
+"name": "Material.001",
+"primitive": 3,
+"uv_scale": Vector4(2, 2, 0, 0),
+"vertex_count": 4,
+"vertex_data": PackedByteArray(0, 0, 0, 0, 255, 255, 255, 191, 255, 255, 0, 0, 0, 0, 255, 191, 255, 255, 0, 0, 255, 255, 255, 191, 0, 0, 0, 0, 0, 0, 255, 191, 255, 255, 255, 127, 255, 255, 255, 127, 255, 255, 255, 127, 255, 255, 255, 127)
+}]
+blend_shape_mode = 0
+shadow_mesh = SubResource("ArrayMesh_h4415")
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_iixf6"]
+data = PackedVector3Array(0, 0, 0, 2, 0, -2, 2, 0, 0, 0, 0, 0, 0, 0, -2, 2, 0, -2)
+
+[node name="architecture" type="MultiMeshInstance3D" unique_id=209163127]
+
+[node name="wall_4x4" type="MeshInstance3D" parent="." unique_id=876414116]
+transform = Transform3D(2, 0, 0, 0, 0, -2, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("ArrayMesh_ix80l")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=453774420]
+transform = Transform3D(2, 0, 0, 0, 0, -2, 0, 1, 0, 0, 0, 0)
+shape = SubResource("ConcavePolygonShape3D_xy1uo")
+
+[node name="wall_4x6" type="MeshInstance3D" parent="." unique_id=33805611]
+transform = Transform3D(2, 0, 0, 0, 0, -3, 0, 1, 0, 6, 0, 0)
+mesh = SubResource("ArrayMesh_mseuc")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=526806654]
+transform = Transform3D(2, 0, 0, 0, 0, -3, 0, 1, 0, 6, 0, 0)
+shape = SubResource("ConcavePolygonShape3D_6l0ad")
+
+[node name="c_r_4x1" type="MeshInstance3D" parent="." unique_id=623087696]
+transform = Transform3D(2, 0, 0, 0, -1, -6.5168274e-07, 0, 3.2584137e-07, -2, -7, -0.6999986, -6)
+mesh = SubResource("ArrayMesh_4pyjs")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=1653400665]
+transform = Transform3D(2, 0, 0, 0, -1, -6.5168274e-07, 0, 3.2584137e-07, -2, -7, -0.6999986, -6)
+shape = SubResource("ConcavePolygonShape3D_00lfv")
+
+[node name="c_l_4x1" type="MeshInstance3D" parent="." unique_id=878362393]
+transform = Transform3D(2, 0, 0, 0, -1, -6.5168274e-07, 0, 3.2584137e-07, -2, -7, -0.6999999, -12)
+mesh = SubResource("ArrayMesh_wevf7")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=1765236275]
+transform = Transform3D(2, 0, 0, 0, -1, -6.5168274e-07, 0, 3.2584137e-07, -2, -7, -0.6999999, -12)
+shape = SubResource("ConcavePolygonShape3D_ulv8q")
+
+[node name="c_4x2" type="MeshInstance3D" parent="." unique_id=1239593450]
+transform = Transform3D(2, 0, 0, 0, -1, -6.5168274e-07, 0, 3.2584137e-07, -2, -7, 0, -7)
+mesh = SubResource("ArrayMesh_2kyco")
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="." unique_id=775863777]
+transform = Transform3D(2, 0, 0, 0, -1, -6.5168274e-07, 0, 3.2584137e-07, -2, -7, 0, -7)
+shape = SubResource("ConcavePolygonShape3D_o8r61")
+
+[node name="wall_4x8" type="MeshInstance3D" parent="." unique_id=922670823]
+transform = Transform3D(2, 0, 0, 0, 0, -4, 0, 1, 0, 12, 0, 0)
+mesh = SubResource("ArrayMesh_mftfb")
+
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="." unique_id=207591912]
+transform = Transform3D(2, 0, 0, 0, 0, -4, 0, 1, 0, 12, 0, 0)
+shape = SubResource("ConcavePolygonShape3D_iixf6")

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b57ab2tiu50wx"]
+
+[ext_resource type="Script" uid="uid://cm0843js6ppkh" path="res://ui/game_ui.gd" id="1_dcmab"]
+
+[node name="GameUI" type="CanvasLayer" unique_id=1728694804]
+script = ExtResource("1_dcmab")

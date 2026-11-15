@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dhgn684y0fc3e"]
 
 [ext_resource type="Script" uid="uid://dxktwfcuqo0tu" path="res://player/player.gd" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://vinadi_gasmask_overlay" path="res://ui/gasmask_overlay.tscn" id="2_mask_overlay"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.35
@@ -25,3 +26,5 @@ current = true
 [node name="AudioListener3D" type="AudioListener3D" parent="CollisionShape3D/Head/Camera3D" unique_id=673282695]
 unique_name_in_owner = true
 current = true
+
+[node name="GasmaskOverlay" parent="." instance=ExtResource("2_mask_overlay")]
