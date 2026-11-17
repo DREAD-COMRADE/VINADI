@@ -3,11 +3,18 @@ class_name GasLeakVFX
 extends Node3D
 
 ## ==============================================================================
-## VINADI — PRESSURIZED GAS LEAK VFX CONTROLLER
+## VINADI — PRESSURIZED GAS LEAK VFX & HAZARD CONTROLLER
 ## Fully tunable, high-performance GPU particle jet for pipes, valves, and ruptures.
-## Uses the 8x8 flipbook smoke texture with dynamic expansion, damping, and turbulence.
-## Live-updates in the Godot 3D editor when adjusting properties!
+## Features:
+## - 8x8 flipbook smoke texture with dynamic expansion, damping, and turbulence
+## - Active collision HazardArea detecting player presence
+## - Continuous exposure-based gas mask durability degradation
+## - Proximity-based damage: standing closer to the high-pressure nozzle deals more damage
+## - Live-updates in the Godot 3D editor when adjusting properties!
 ## ==============================================================================
+
+signal player_entered_gas(player: Node3D)
+signal player_exited_gas(player: Node3D)
 
 @export_group("Pressure & Jet Speed")
 ## Master pressure multiplier. Scales emission rate, velocity, and reach together.
@@ -85,17 +92,53 @@ extends Node3D
 		spray_direction = val
 		_apply_parameters()
 
-## Toggle particle emission on/off.
+## Toggle particle emission and hazard on/off.
 @export var emitting: bool = true:
 	set(val):
 		emitting = val
 		if _gpu_particles:
 			_gpu_particles.emitting = emitting
+		if _hazard_area:
+			_hazard_area.monitoring = emitting
+
+@export_group("Collision Hazard & Mask Damage")
+## Enable collision detection and player gas mask degradation.
+@export var damage_enabled: bool = true
+
+## How fast gas mask durability drains per second while standing inside this gas stream.
+@export_range(1.0, 100.0, 1.0) var mask_damage_per_second: float = 20.0
+
+## Multiplier applied to damage when standing close to the high-pressure nozzle orifice.
+@export_range(1.0, 3.0, 0.1) var nozzle_damage_multiplier: float = 1.5
+
+## Automatically calculate collision shape size from gas velocity, spread, and lifetime.
+@export var auto_hazard_size: bool = true:
+	set(val):
+		auto_hazard_size = val
+		_update_hazard_shape()
+
+## Manual length of the hazard zone in front of the nozzle (meters).
+@export_range(1.0, 20.0, 0.5) var hazard_length: float = 4.5:
+	set(val):
+		hazard_length = val
+		_update_hazard_shape()
+
+## Manual radius of the hazard zone (meters).
+@export_range(0.2, 8.0, 0.1) var hazard_radius: float = 1.6:
+	set(val):
+		hazard_radius = val
+		_update_hazard_shape()
 
 
+# Internal nodes
 var _gpu_particles: GPUParticles3D
 var _process_material: ParticleProcessMaterial
 var _quad_mesh: QuadMesh
+var _hazard_area: Area3D
+var _hazard_shape: CollisionShape3D
+
+# Tracking players currently inside the gas volume
+var _inside_players: Dictionary = {}
 
 
 func _ready() -> void:
@@ -104,10 +147,9 @@ func _ready() -> void:
 
 
 func _setup_system() -> void:
-	# Find or create GPUParticles3D child
+	# 1. Setup GPUParticles3D
 	_gpu_particles = get_node_or_null("GasParticles") as GPUParticles3D
 	if not _gpu_particles:
-		# Check if an existing child is GPUParticles3D (e.g. vfx_smoke in user's scene)
 		for child in get_children():
 			if child is GPUParticles3D:
 				_gpu_particles = child
@@ -138,6 +180,32 @@ func _setup_system() -> void:
 		_gpu_particles.draw_pass_1 = _quad_mesh
 
 	_setup_visual_material()
+
+	# 2. Setup HazardArea (Area3D for collision and damage)
+	_hazard_area = get_node_or_null("HazardArea") as Area3D
+	if not _hazard_area:
+		_hazard_area = Area3D.new()
+		_hazard_area.name = "HazardArea"
+		_hazard_area.collision_layer = 0
+		_hazard_area.collision_mask = 0xFFFFFFFF
+		_hazard_area.monitoring = emitting
+		_hazard_area.monitorable = false
+		add_child(_hazard_area)
+		if Engine.is_editor_hint():
+			_hazard_area.owner = self
+
+	# 3. Setup HazardShape (CollisionShape3D)
+	_hazard_shape = _hazard_area.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if not _hazard_shape:
+		_hazard_shape = CollisionShape3D.new()
+		_hazard_shape.name = "CollisionShape3D"
+		var cyl := CylinderShape3D.new()
+		_hazard_shape.shape = cyl
+		_hazard_area.add_child(_hazard_shape)
+		if Engine.is_editor_hint():
+			_hazard_shape.owner = self
+
+	_update_hazard_shape()
 
 
 func _setup_curves(mat: ParticleProcessMaterial) -> void:
@@ -188,6 +256,35 @@ func _setup_visual_material() -> void:
 		mat.particles_anim_loop = false
 
 
+func _get_effective_hazard_length() -> float:
+	if auto_hazard_size:
+		var effective_speed: float = speed * pressure
+		return clampf(effective_speed * particle_lifetime * 0.32, 2.0, 15.0)
+	return hazard_length
+
+
+func _get_effective_hazard_radius() -> float:
+	if auto_hazard_size:
+		return clampf(max_expansion_scale * 0.75, 0.5, 6.0)
+	return hazard_radius
+
+
+func _update_hazard_shape() -> void:
+	if not _hazard_shape or not (_hazard_shape.shape is CylinderShape3D):
+		return
+
+	var cyl: CylinderShape3D = _hazard_shape.shape as CylinderShape3D
+	var h_len: float = _get_effective_hazard_length()
+	var h_rad: float = _get_effective_hazard_radius()
+
+	cyl.height = h_len
+	cyl.radius = h_rad
+
+	# Rotate cylinder 90 degrees around X so its height aligns with -Z (forward)
+	_hazard_shape.transform = Transform3D.IDENTITY.rotated(Vector3.RIGHT, deg_to_rad(-90.0))
+	_hazard_shape.position = Vector3(0.0, 0.0, -h_len * 0.5)
+
+
 func _apply_parameters() -> void:
 	if not is_node_ready():
 		return
@@ -202,6 +299,9 @@ func _apply_parameters() -> void:
 	_gpu_particles.lifetime = maxf(particle_lifetime, 0.1)
 	_gpu_particles.explosiveness = 0.0
 	_gpu_particles.fixed_fps = 60
+
+	if _hazard_area:
+		_hazard_area.monitoring = emitting and damage_enabled
 
 	# Process Material dynamics
 	var dir := spray_direction.normalized()
@@ -239,3 +339,64 @@ func _apply_parameters() -> void:
 	# QuadMesh expansion size
 	if _quad_mesh:
 		_quad_mesh.size = Vector2(max_expansion_scale, max_expansion_scale)
+
+	# Update collision shape
+	_update_hazard_shape()
+
+
+func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	if not damage_enabled or not emitting:
+		return
+	if not _hazard_area:
+		return
+
+	# Poll overlapping bodies
+	var current_players: Dictionary = {}
+	for body in _hazard_area.get_overlapping_bodies():
+		if _is_player(body):
+			current_players[body] = true
+			if not _inside_players.has(body):
+				_inside_players[body] = true
+				player_entered_gas.emit(body)
+
+	# Clean up players that exited
+	for old_p in _inside_players.keys():
+		if not current_players.has(old_p):
+			_inside_players.erase(old_p)
+			if is_instance_valid(old_p):
+				player_exited_gas.emit(old_p)
+
+	# Apply continuous exposure damage
+	for p in _inside_players.keys():
+		if is_instance_valid(p):
+			_apply_gas_damage(p, delta)
+
+
+func _apply_gas_damage(player: Node, delta: float) -> void:
+	if not is_instance_valid(player) or not player.has_method("damage_gas_mask"):
+		return
+
+	# Proximity factor: closer to nozzle = more concentrated, pressurized gas
+	var dist: float = global_position.distance_to(player.global_position)
+	var max_reach: float = _get_effective_hazard_length()
+	var proximity_ratio: float = 1.0 - clampf(dist / maxf(max_reach, 1.0), 0.0, 1.0)
+	var multiplier: float = lerpf(1.0, nozzle_damage_multiplier, proximity_ratio)
+
+	var damage: float = mask_damage_per_second * multiplier * delta
+	player.call("damage_gas_mask", damage)
+
+
+func _is_player(body: Node) -> bool:
+	if not is_instance_valid(body):
+		return false
+	if body.is_in_group("player"):
+		return true
+	if body.has_method("damage_gas_mask"):
+		return true
+	if body.name == "Player":
+		return true
+	if body.get_parent() and body.get_parent().is_in_group("player"):
+		return true
+	return false

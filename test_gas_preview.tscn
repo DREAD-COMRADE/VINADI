@@ -2,7 +2,8 @@
 
 [ext_resource type="PackedScene" uid="uid://c5ky0sdjc621m" path="res://gas_leak.tscn" id="1_gas"]
 [ext_resource type="PackedScene" uid="uid://btaxs8kxa2ift" path="res://assets/Props/pipe_valve.glb" id="2_pipe"]
-[ext_resource type="FontFile" uid="uid://c3rwer21tqist" path="res://fonts/Rajdhani-SemiBold.ttf" id="3_font"]
+[ext_resource type="PackedScene" uid="uid://dhgn684y0fc3e" path="res://player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" uid="uid://b57ab2tiu50wx" path="res://ui/game_ui.tscn" id="4_ui"]
 
 [sub_resource type="Environment" id="Environment_test"]
 background_mode = 1
@@ -21,7 +22,10 @@ roughness = 0.85
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
 material = SubResource("StandardMaterial3D_floor")
-size = Vector2(20, 20)
+size = Vector2(30, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(30, 0.2, 30)
 
 [node name="TestGasPreview" type="Node3D" unique_id=1418729381]
 
@@ -40,8 +44,14 @@ light_color = Color(0.95, 0.65, 0.35, 1)
 light_energy = 1.2
 omni_range = 6.0
 
-[node name="Floor" type="MeshInstance3D" parent="." unique_id=334455667]
+[node name="Floor" type="StaticBody3D" parent="." unique_id=334455667]
+
+[node name="FloorMesh" type="MeshInstance3D" parent="Floor" unique_id=334455668]
 mesh = SubResource("PlaneMesh_floor")
+
+[node name="FloorCollision" type="CollisionShape3D" parent="Floor" unique_id=334455669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("BoxShape3D_floor")
 
 [node name="PipeValve" parent="." instance=ExtResource("2_pipe")]
 transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 1.2, 0)
@@ -60,34 +70,11 @@ air_damping = 3.5
 turbulence_strength = 0.9
 buoyancy = 0.6
 spray_direction = Vector3(0, 0, -1)
+damage_enabled = true
+mask_damage_per_second = 20.0
+nozzle_damage_multiplier = 1.5
 
-[node name="PreviewCamera" type="Camera3D" parent="." unique_id=998877665]
-transform = Transform3D(0.866025, 0.17101, -0.469846, 0, 0.939693, 0.34202, 0.5, -0.2962, 0.813798, -2.5, 2.3, 3.8)
-current = true
-fov = 65.0
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4.0)
 
-[node name="UI" type="Control" parent="." unique_id=778899001]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Margin" type="MarginContainer" parent="UI" unique_id=778899002]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 80.0
-grow_horizontal = 2
-theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 25
-
-[node name="Label" type="Label" parent="UI/Margin" unique_id=778899003]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.95, 0.9, 0.9)
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 20
-text = "VINADI // PRESSURIZED GAS LEAK VFX PREVIEW
-Select 'GasLeak' node in Scene dock to tune pressure, speed, and spread in Inspector"
+[node name="GameUI" parent="." instance=ExtResource("4_ui")]

@@ -679,7 +679,7 @@ func damage_gas_mask(amount: float) -> void:
 		0.0,
 		max_gas_mask_durability
 	)
-	if gas_mask_durability != previous_durability:
+	if int(gas_mask_durability) != int(previous_durability) and (int(gas_mask_durability) % 5 == 0 or gas_mask_durability <= 0.0):
 		print("[Player] Gas mask durability: %.1f / %.1f" % [
 			gas_mask_durability,
 			max_gas_mask_durability
