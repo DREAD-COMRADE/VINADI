@@ -56,6 +56,10 @@ const TIPS := [
 
 
 func _ready() -> void:
+	# Ensure loading screen renders in front of any background 3D world
+	z_index = 100
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
 	# Ensure mouse is visible during loading
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -179,14 +183,30 @@ func _start_instantiation_and_warmup() -> void:
 		get_tree().change_scene_to_file(target_scene_path)
 		return
 
-	# Instantiate the scene off-screen
+	# 1. Instantiate the world scene
 	_world_instance = packed.instantiate()
+
+	# 2. Add the world to the tree NOW behind the loading screen!
+	# We freeze its game logic, physics, and timer while the loading screen is still active.
+	_world_instance.process_mode = Node.PROCESS_MODE_DISABLED
+	get_tree().root.add_child.call_deferred(_world_instance)
+	if not _world_instance.is_inside_tree():
+		await _world_instance.tree_entered
+
+	# Ensure mouse remains visible during loading screen even if player._ready captured it
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	_state = State.WARMING_SHADERS
 	_target_progress = 95.0
 	if status_label:
 		status_label.text = "PRE-COMPILING GRAPHICS SHADERS & PIPELINES..."
 
+	# 3. Allow Godot's Forward+ renderer and GPU driver to compile the REAL world
+	# shaders, shadow maps, and environment for several frames in the background!
+	for i in range(4):
+		await get_tree().process_frame
+
+	# 4. Also warm up standalone shaders and particle systems
 	await _perform_shader_warmup()
 
 	# Ready to finalize — wait for both warmup AND min display time
@@ -294,16 +314,42 @@ func _transition_to_game() -> void:
 		get_tree().change_scene_to_file(target_scene_path)
 		return
 
-	if fade_rect:
-		fade_rect.visible = true
-		var tw := create_tween()
-		tw.tween_property(fade_rect, "modulate:a", 1.0, 0.2)
-		await tw.finished
+	# 1. Ensure the match timer is at full duration (20.0s)
+	var guis := get_tree().get_nodes_in_group("game_ui")
+	for gui in guis:
+		if "total_time" in gui:
+			gui.set("time_remaining", float(gui.get("total_time")))
+		if "is_running" in gui:
+			gui.set("is_running", true)
 
-	# Swap to pre-warmed world instance
-	var current := get_tree().current_scene
-	get_tree().root.add_child(_world_instance)
+	# 2. Ensure player is placed safely at spawn with full stats
+	for node in _world_instance.find_children("*", "Marker3D", true, false):
+		if node.has_method("_teleport_player"):
+			node._teleport_player()
+			break
+
+	var players := get_tree().get_nodes_in_group("player")
+	for p in players:
+		if "gas_mask_durability" in p and "max_gas_mask_durability" in p:
+			p.set("gas_mask_durability", float(p.get("max_gas_mask_durability")))
+		if "boost_energy" in p and "boost_energy_max" in p:
+			p.set("boost_energy", float(p.get("boost_energy_max")))
+
+	# 3. Reset chamber doors so they are fully open
+	var doors := get_tree().get_nodes_in_group("chamber_door")
+	for d in doors:
+		if d.has_method("reset_door"):
+			d.reset_door()
+
+	# 4. Enable world processing so gameplay starts immediately at full FPS
+	_world_instance.process_mode = Node.PROCESS_MODE_INHERIT
 	get_tree().current_scene = _world_instance
 
-	if current:
-		current.queue_free()
+	# 5. Capture mouse for FPS gameplay
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+	# 6. Smooth crossfade out of the loading screen overlay
+	var tw := create_tween()
+	tw.tween_property(self, "modulate:a", 0.0, 0.25)
+	await tw.finished
+	queue_free()
