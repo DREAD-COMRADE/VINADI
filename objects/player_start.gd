@@ -3,8 +3,9 @@ extends Marker3D
 # ==============================================================================
 # PLAYER START
 # Marks the player's spawn location and facing direction.
-# On scene load, it teleports any node in the "player" group to its position
-# and aligns the player to face the +X axis (the red arrow in the Godot 3D editor).
+# On scene load, it teleports any node in the "player" group to its position,
+# snaps the player's feet safely onto the floor surface, and aligns the player
+# to face the +X axis (the red arrow in the Godot 3D editor).
 # ==============================================================================
 
 func _ready() -> void:
@@ -13,8 +14,24 @@ func _ready() -> void:
 
 func _teleport_player() -> void:
 	for body in get_tree().get_nodes_in_group("player"):
-		# Position
-		body.global_position = global_position
+		var target_pos: Vector3 = global_position
+		
+		# Raycast down to find the exact floor surface so the player never drops from mid-air onto thin colliders
+		var world_3d := get_world_3d()
+		if world_3d:
+			var space := world_3d.direct_space_state
+			if space:
+				var ray := PhysicsRayQueryParameters3D.create(
+					global_position + Vector3(0.0, 1.5, 0.0),
+					global_position + Vector3(0.0, -10.0, 0.0)
+				)
+				ray.exclude = [body]
+				var hit := space.intersect_ray(ray)
+				if hit:
+					target_pos.y = hit.position.y + 0.02
+		
+		body.global_position = target_pos
+		body.velocity = Vector3.ZERO
 		
 		# In Godot, the player's forward direction is -Z.
 		# The red arrow in the 3D editor represents local +X (global_transform.basis.x).

@@ -1,7 +1,7 @@
-extends CanvasLayer
+﻿extends CanvasLayer
 
 # ==============================================================================
-# VINADI — GAMEPLAY CONTROLLER & EVENT COORDINATOR
+# VINADI â€” GAMEPLAY CONTROLLER & EVENT COORDINATOR
 # Drives 20s countdown, level win/loss screens, pause menu, interact prompts, and HUD.
 # ==============================================================================
 
@@ -75,6 +75,7 @@ func _setup_hud() -> void:
 		if not _hud.contamination_depleted.is_connected(trigger_game_over):
 			_hud.contamination_depleted.connect(trigger_game_over)
 		_sync_gas_mask_hud()
+		_sync_boost_hud()
 
 
 ## Keep the HUD integrity readout tied to the player's actual gas-mask durability.
@@ -100,6 +101,25 @@ func _sync_gas_mask_hud() -> void:
 		_hud.set_contamination(clampf(durability, 0.0, 100.0))
 
 
+func _sync_boost_hud() -> void:
+	if not is_instance_valid(_hud):
+		return
+
+	var players := get_tree().get_nodes_in_group("player")
+	if players.is_empty():
+		return
+
+	var player: Node = players[0]
+	var energy: float = float(player.call("get_boost_energy")) if player.has_method("get_boost_energy") else 100.0
+	var max_energy: float = float(player.call("get_boost_max_energy")) if player.has_method("get_boost_max_energy") else 100.0
+	var is_active: bool = bool(player.call("is_boost_active")) if player.has_method("is_boost_active") else false
+	var can_boost: bool = bool(player.call("can_activate_boost")) if player.has_method("can_activate_boost") else true
+	var cooldown: float = float(player.call("get_boost_cooldown")) if player.has_method("get_boost_cooldown") else 0.0
+
+	if _hud.has_method("set_boost"):
+		_hud.call("set_boost", energy, max_energy, is_active, can_boost, cooldown)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if not game_ended:
@@ -116,6 +136,8 @@ func _process(delta: float) -> void:
 	if _hud:
 		_hud.set_countdown(time_remaining, total_time)
 		_sync_gas_mask_hud()
+		_sync_boost_hud()
+		_sync_boost_hud()
 
 	if time_remaining <= 0.0:
 		trigger_game_over()
@@ -208,6 +230,10 @@ func reset_game() -> void:
 	if _hud:
 		_hud.set_countdown(total_time, total_time)
 		_sync_gas_mask_hud()
+		_sync_boost_hud()
+	for d in get_tree().get_nodes_in_group("chamber_door"):
+		if d.has_method("reset_door"):
+			d.reset_door()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -322,7 +348,7 @@ func _build_pause_screen(parent: Control, font: FontFile) -> Control:
 	restart_btn.pressed.connect(func():
 		get_tree().paused = false
 		Engine.time_scale = 1.0
-		get_tree().reload_current_scene()
+		get_tree().change_scene_to_file("res://ui/loading_screen.tscn")
 	)
 	btn_vbox.add_child(restart_btn)
 
@@ -398,7 +424,7 @@ func _build_end_screen(
 	retry_btn.pressed.connect(func():
 		Engine.time_scale = 1.0
 		get_tree().paused = false
-		get_tree().reload_current_scene()
+		get_tree().change_scene_to_file("res://ui/loading_screen.tscn")
 	)
 	btn_row.add_child(retry_btn)
 

@@ -1,9 +1,10 @@
-[gd_scene format=3 uid="uid://b4743hqmpkiy"]
+﻿[gd_scene format=3 uid="uid://b4743hqmpkiy"]
 
 [ext_resource type="Script" uid="uid://dwmc4h5ohjgw2" path="res://ui/ui.gd" id="1_tvme1"]
 [ext_resource type="FontFile" uid="uid://c3rwer21tqist" path="res://fonts/Rajdhani-SemiBold.ttf" id="2_joxjx"]
 [ext_resource type="Theme" uid="uid://dieskda023ip1" path="res://ui/new_theme.tres" id="3_11rxx"]
 [ext_resource type="Texture2D" uid="uid://ceffopn05w5iw" path="res://assets/UI/White Gas Mask Emblem.png" id="4_t3ehj"]
+[ext_resource type="Texture2D" uid="uid://s88dv25qp63u" path="res://assets/UI/sprint.png" id="5_sprint"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_l4xsd"]
 
@@ -156,6 +157,56 @@ theme = ExtResource("3_11rxx")
 value = 100.0
 show_percentage = false
 
+[node name="BoostPanel" type="PanelContainer" parent="HUDContainer" unique_id=189783132]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = 36.0
+offset_top = 160.0
+offset_right = 180.0
+offset_bottom = 208.0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_0vupb")
+
+[node name="HBox" type="HBoxContainer" parent="HUDContainer/BoostPanel" unique_id=1427094972]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SprintIcon" type="TextureRect" parent="HUDContainer/BoostPanel/HBox" unique_id=1045664014]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("5_sprint")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BarVBox" type="VBoxContainer" parent="HUDContainer/BoostPanel/HBox" unique_id=2079836872]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="HeaderRow" type="HBoxContainer" parent="HUDContainer/BoostPanel/HBox/BarVBox" unique_id=2131721246]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
+
+[node name="BoostPercentLabel" type="Label" parent="HUDContainer/BoostPanel/HBox/BarVBox/HeaderRow" unique_id=1045664015]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_fonts/font = ExtResource("2_joxjx")
+theme_override_font_sizes/font_size = 12
+text = "100%"
+horizontal_alignment = 2
+
+[node name="BoostBar" type="ProgressBar" parent="HUDContainer/BoostPanel/HBox/BarVBox" unique_id=1593989132]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+theme = ExtResource("3_11rxx")
+value = 100.0
+show_percentage = false
+
 [node name="MovementHints" type="VBoxContainer" parent="HUDContainer" unique_id=1090452816]
 unique_name_in_owner = true
 layout_mode = 1
@@ -165,7 +216,7 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -210.0
-offset_top = -262.0
+offset_top = -290.0
 offset_right = -35.0
 grow_horizontal = 0
 grow_vertical = 0
@@ -192,7 +243,7 @@ theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("2_joxjx")
 theme_override_font_sizes/font_size = 15
-text = "SHIFT â€” SPRINT"
+text = "SHIFT Ã¢â‚¬â€ SPRINT"
 horizontal_alignment = 2
 
 [node name="HintJump" type="Label" parent="HUDContainer/MovementHints" unique_id=1426588331]
@@ -204,7 +255,7 @@ theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("2_joxjx")
 theme_override_font_sizes/font_size = 15
-text = "SPACE â€” JUMP"
+text = "SPACE Ã¢â‚¬â€ JUMP"
 horizontal_alignment = 2
 
 [node name="HintSlide" type="Label" parent="HUDContainer/MovementHints" unique_id=109555587]
@@ -216,7 +267,7 @@ theme_override_constants/shadow_offset_x = 1
 theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("2_joxjx")
 theme_override_font_sizes/font_size = 15
-text = "CTRL â€” CROUCH / SLIDE"
+text = "CTRL Ã¢â‚¬â€ CROUCH / SLIDE"
 horizontal_alignment = 2
 
 [node name="CrosshairDot" type="ColorRect" parent="HUDContainer" unique_id=1298960232]

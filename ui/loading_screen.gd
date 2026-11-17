@@ -1,0 +1,279 @@
+extends Control
+
+## ==============================================================================
+## VINADI — LOADING SCREEN & SHADER PRE-COMPILATION SYSTEM
+## Provides smooth background scene streaming and pre-compiles all materials,
+## shaders, and GPU pipelines off-screen to prevent in-game hitching / stutter.
+## Styled with Rajdhani typography and clean white progress bar (new_theme.tres).
+## ==============================================================================
+
+@export_file("*.tscn") var target_scene_path: String = "res://world/world.tscn"
+
+# UI Nodes
+@onready var progress_bar: ProgressBar = %ProgressBar
+@onready var percent_label: Label = %PercentLabel
+@onready var status_label: Label = %StatusLabel
+@onready var tips_label: Label = %TipsLabel
+@onready var emblem: TextureRect = %Emblem
+@onready var fade_rect: ColorRect = %FadeRect
+
+# Offscreen shader warmup nodes
+@onready var warmup_viewport: SubViewport = %WarmupViewport
+@onready var warmup_container: Node3D = %WarmupContainer
+@onready var warmup_camera: Camera3D = %WarmupCamera
+
+enum State {
+	START,
+	STREAMING,
+	INSTANTIATING,
+	WARMING_SHADERS,
+	FINALIZING,
+	DONE
+}
+
+var _state: State = State.START
+var _progress_array: Array = []
+var _target_progress: float = 0.0
+var _display_progress: float = 0.0
+var _pulse_time: float = 0.0
+var _tip_time: float = 0.0
+var _tip_index: int = 0
+var _world_instance: Node = null
+
+const TIPS := [
+	"MOVEMENT: SPRINT (SHIFT) · BOOST (Q) · SLIDE (CTRL) · JUMP (SPACE)",
+	"BOOST ASSIST: SPRINT INTO A BOOST, THEN SLIDE TO CARRY MAXIMUM SPEED",
+	"FILTER INTEGRITY: EXPOSURE TO AIRBORNE GAS ACCELERATES MASK DEGRADATION",
+	"OBJECTIVE: REACH THE DECONTAMINATION CHAMBER BEFORE TIME RUNS OUT",
+	"MOMENTUM: SLIDES PRESERVE EXISTING SPEED WITHOUT BURNING BOOST ENERGY"
+]
+
+
+func _ready() -> void:
+	# Ensure mouse is visible during loading
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+	if progress_bar:
+		progress_bar.value = 0.0
+	if percent_label:
+		percent_label.text = "0%"
+	if status_label:
+		status_label.text = "INITIALIZING SYSTEM THREADS..."
+	if tips_label:
+		tips_label.text = TIPS[0]
+	if fade_rect:
+		fade_rect.modulate = Color(1, 1, 1, 0)
+		fade_rect.visible = false
+
+	# Begin threaded background loading
+	var err := ResourceLoader.load_threaded_request(target_scene_path, "", true)
+	if err != OK:
+		push_error("[LoadingScreen] Failed to start threaded load for: " + target_scene_path)
+		# Fallback direct load
+		get_tree().change_scene_to_file(target_scene_path)
+		return
+
+	_state = State.STREAMING
+
+
+func _process(delta: float) -> void:
+	# Breathing emblem animation
+	_pulse_time += delta * 3.0
+	if emblem:
+		emblem.modulate.a = 0.75 + sin(_pulse_time) * 0.2
+
+	# Tips rotation
+	_tip_time += delta
+	if _tip_time >= 3.5:
+		_tip_time = 0.0
+		_tip_index = (_tip_index + 1) % TIPS.size()
+		if tips_label:
+			var tw := create_tween()
+			tw.tween_property(tips_label, "modulate:a", 0.0, 0.15)
+			tw.tween_callback(func(): tips_label.text = TIPS[_tip_index])
+			tw.tween_property(tips_label, "modulate:a", 0.7, 0.15)
+
+	# Smooth progress bar interpolation
+	_display_progress = move_toward(_display_progress, _target_progress, delta * 95.0)
+	if progress_bar:
+		progress_bar.value = _display_progress
+	if percent_label:
+		percent_label.text = "%d%%" % int(round(_display_progress))
+
+	match _state:
+		State.STREAMING:
+			_handle_streaming()
+
+		State.INSTANTIATING:
+			# Progress is updating towards 75%
+			pass
+
+		State.WARMING_SHADERS:
+			# Progress is updating towards 95%
+			pass
+
+		State.FINALIZING:
+			if _display_progress >= 99.5:
+				_state = State.DONE
+				_transition_to_game()
+
+
+func _handle_streaming() -> void:
+	var status := ResourceLoader.load_threaded_get_status(target_scene_path, _progress_array)
+	var raw_prog: float = _progress_array[0] if _progress_array.size() > 0 else 0.0
+
+	# 0.0 to 1.0 mapped to 0.0 to 65.0
+	_target_progress = maxf(_target_progress, raw_prog * 65.0)
+
+	if status_label:
+		if _target_progress < 22.0:
+			status_label.text = "STREAMING SECTOR ARCHITECTURE..."
+		elif _target_progress < 45.0:
+			status_label.text = "LOADING TEXTURES & SOUND BUFFERS..."
+		else:
+			status_label.text = "ASSEMBLING SECTOR GEOMETRY..."
+
+	if status == ResourceLoader.THREAD_LOAD_LOADED and _display_progress >= 60.0:
+		_state = State.INSTANTIATING
+		_target_progress = 75.0
+		if status_label:
+			status_label.text = "CONSTRUCTING FACILITY HIERARCHY..."
+		call_deferred("_start_instantiation_and_warmup")
+
+	elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		push_error("[LoadingScreen] Threaded load failed! Falling back to direct load.")
+		get_tree().change_scene_to_file(target_scene_path)
+
+
+func _start_instantiation_and_warmup() -> void:
+	var packed: PackedScene = ResourceLoader.load_threaded_get(target_scene_path)
+	if not packed:
+		get_tree().change_scene_to_file(target_scene_path)
+		return
+
+	# Instantiate the scene off-screen
+	_world_instance = packed.instantiate()
+
+	_state = State.WARMING_SHADERS
+	_target_progress = 95.0
+	if status_label:
+		status_label.text = "PRE-COMPILING GRAPHICS SHADERS & PIPELINES..."
+
+	await _perform_shader_warmup()
+
+	# Ready to finalize
+	_state = State.FINALIZING
+	_target_progress = 100.0
+	if status_label:
+		status_label.text = "DECONTAMINATION PROTOCOL READY"
+
+
+## Collects all unique materials and renders them off-screen for 2 frames
+## to force graphics driver shader & PSO cache compilation before player spawns.
+func _perform_shader_warmup() -> void:
+	if not is_instance_valid(warmup_viewport) or not is_instance_valid(warmup_container):
+		await get_tree().process_frame
+		return
+
+	var unique_materials: Dictionary = {}
+
+	# 1. Collect materials from the instantiated world
+	if _world_instance:
+		for mesh_node in _world_instance.find_children("*", "MeshInstance3D", true, false):
+			if mesh_node is MeshInstance3D:
+				if mesh_node.material_override:
+					unique_materials[mesh_node.material_override] = true
+				if mesh_node.mesh:
+					for s in range(mesh_node.mesh.get_surface_count()):
+						var mat = mesh_node.get_surface_override_material(s)
+						if not mat:
+							mat = mesh_node.mesh.surface_get_material(s)
+						if mat:
+							unique_materials[mat] = true
+
+	# 2. Collect materials from the material directory
+	var mat_files := [
+		"res://material/chamber.tres",
+		"res://material/pipe_valve.tres",
+		"res://material/red_pipe.tres",
+		"res://material/yellow_pipe.tres",
+		"res://material/Cast Concrete Wall.tres",
+		"res://material/cinderblock wall_v2.tres",
+		"res://material/cinderblock wall_v2A.tres",
+		"res://material/cinderblock wall_v2B.tres",
+		"res://material/Flooring Concrete.tres",
+		"res://material/concrete_wall.tres",
+		"res://material/wall_pipe.tres",
+		"res://material/Weathered Rusty Shutter.tres"
+	]
+	for path in mat_files:
+		if ResourceLoader.exists(path):
+			var res = load(path)
+			if res is Material:
+				unique_materials[res] = true
+
+	# 3. Create dummy quads in front of the warmup camera
+	var quad_mesh := QuadMesh.new()
+	quad_mesh.size = Vector2(0.2, 0.2)
+
+	var count: int = 0
+	for mat in unique_materials.keys():
+		if mat is Material:
+			var mi := MeshInstance3D.new()
+			mi.mesh = quad_mesh
+			mi.material_override = mat
+			# Arrange in a grid in front of the warmup camera
+			var col := count % 10
+			var row := count / 10
+			mi.position = Vector3((col - 5) * 0.25, (row - 3) * 0.25, 0.0)
+			warmup_container.add_child(mi)
+			count += 1
+
+	# 4. Warm up fullscreen post-process gasmask lens shader
+	if ResourceLoader.exists("res://shaders/gasmask_lens.gdshader"):
+		var lens_shader: Shader = load("res://shaders/gasmask_lens.gdshader")
+		if lens_shader:
+			var sm := ShaderMaterial.new()
+			sm.shader = lens_shader
+			var cr := ColorRect.new()
+			cr.material = sm
+			cr.size = Vector2(128, 128)
+			warmup_viewport.add_child(cr)
+
+	# 5. Warm up gas hazard particle shader
+	if ResourceLoader.exists("res://material/vinadi_pressurized_gas_process_material.tres"):
+		var part_mat = load("res://material/vinadi_pressurized_gas_process_material.tres")
+		if part_mat:
+			var particles := GPUParticles3D.new()
+			particles.process_material = part_mat
+			particles.draw_pass_1 = quad_mesh
+			particles.amount = 4
+			particles.one_shot = true
+			particles.emitting = true
+			warmup_container.add_child(particles)
+
+	# Render for 2 full frames to force GPU pipeline compilation
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	print("[LoadingScreen] Successfully pre-compiled %d materials and shaders!" % count)
+
+
+func _transition_to_game() -> void:
+	if not _world_instance:
+		get_tree().change_scene_to_file(target_scene_path)
+		return
+
+	if fade_rect:
+		fade_rect.visible = true
+		var tw := create_tween()
+		tw.tween_property(fade_rect, "modulate:a", 1.0, 0.2)
+		await tw.finished
+
+	# Swap to pre-warmed world instance
+	var current := get_tree().current_scene
+	get_tree().root.add_child(_world_instance)
+	get_tree().current_scene = _world_instance
+
+	if current:
+		current.queue_free()

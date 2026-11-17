@@ -1,26 +1,51 @@
 extends Node3D
 
 # ==============================================================================
-# DECONTAMINATION BUTTON
-# The win trigger. Player activates by pressing [E], Left Click, [F],
-# or by directly approaching and touching the decontamination pedestal.
+# DECONTAMINATION CHAMBER TRIGGER
+# Automatically triggers the "DECONTAMINATED" win screen as soon as the
+# player enters / touches the chamber collision volume (decon_collision).
+# Detects the player from any entrance angle, facing front or backwards,
+# walking, sprinting, boosting, sliding, or crouching.
 # ==============================================================================
 
-var _player_in_range: bool = false
-var _player_node: CharacterBody3D = null
-var _game_ui = null
 var _activated: bool = false
+var _game_ui = null
 var _pulse_time: float = 0.0
 
-@onready var _area: Area3D = $TriggerArea
+@onready var _area: Area3D = $TriggerArea if has_node("TriggerArea") else find_child("TriggerArea", true, false)
 @onready var _cap_mesh: MeshInstance3D = get_node_or_null("ButtonCapMesh")
 @onready var _light: OmniLight3D = get_node_or_null("ButtonCapMesh/OmniLight3D")
 
 
 func _ready() -> void:
-	_area.body_entered.connect(_on_body_entered)
-	_area.body_exited.connect(_on_body_exited)
+	add_to_group("decon_chamber")
 	_find_game_ui()
+	_setup_collision()
+
+
+func _setup_collision() -> void:
+	# Disable pedestal collision if present so it doesn't obstruct player movement inside
+	var pedestal_static := get_node_or_null("PedestalStatic") as CollisionObject3D
+	if pedestal_static:
+		for child in pedestal_static.get_children():
+			if child is CollisionShape3D:
+				child.disabled = true
+
+	if not is_instance_valid(_area):
+		_area = find_child("TriggerArea", true, false) as Area3D
+
+	if _area:
+		_area.monitoring = true
+		_area.monitorable = true
+		# Listen to all collision layers to guarantee player detection
+		_area.collision_mask = 0xFFFFFFFF
+
+		if not _area.body_entered.is_connected(_on_body_entered):
+			_area.body_entered.connect(_on_body_entered)
+		if not _area.body_shape_entered.is_connected(_on_body_shape_entered):
+			_area.body_shape_entered.connect(_on_body_shape_entered)
+		if not _area.area_entered.is_connected(_on_area_entered):
+			_area.area_entered.connect(_on_area_entered)
 
 
 func _find_game_ui() -> void:
@@ -31,103 +56,117 @@ func _find_game_ui() -> void:
 		_game_ui = get_tree().root.find_child("GameUI", true, false)
 
 
-func _input(event: InputEvent) -> void:
-	if not _player_in_range or _activated:
-		return
-	if _is_interact_event(event):
-		_activate()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not _player_in_range or _activated:
-		return
-	if _is_interact_event(event):
-		_activate()
-
-
-func _is_interact_event(event: InputEvent) -> bool:
-	if event.is_action_pressed("interact", false):
-		return true
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		return true
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_E or event.physical_keycode == KEY_F or event.keycode == KEY_E or event.keycode == KEY_F:
-			return true
-	return false
-
-
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if _activated:
 		return
 
-	# Continually check if player is in range via Area3D overlapping bodies or distance
-	if not _player_in_range:
-		for b in _area.get_overlapping_bodies():
-			if b.is_in_group("player") or b is CharacterBody3D:
-				_on_body_entered(b)
-				break
+	# Light pulse animation if light exists
+	if _light and _light.visible:
+		_pulse_time += delta * 4.0
+		_light.light_energy = 2.0 + sin(_pulse_time) * 0.8
 
-	if _player_in_range:
-		_pulse_time += delta * 6.0
-		if _light:
-			_light.light_energy = 2.0 + sin(_pulse_time) * 0.8
+	# Continuous overlap check to catch any fast-moving slides or edge-case steps
+	if is_instance_valid(_area):
+		for body in _area.get_overlapping_bodies():
+			if _try_trigger_win(body):
+				return
 
-		# Multi-input polling fallback
-		if Input.is_action_just_pressed("interact") \
-				or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) \
-				or Input.is_key_pressed(KEY_E) \
-				or Input.is_key_pressed(KEY_F):
-			_activate()
-			return
-
-		# Direct proximity / touch trigger (if player rushes right into the pedestal)
-		if _player_node and is_instance_valid(_player_node):
-			var dist: float = global_position.distance_to(_player_node.global_position)
-			if dist <= 1.4:
-				_activate()
+		for area in _area.get_overlapping_areas():
+			if _try_trigger_win(area):
 				return
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if body.is_in_group("player") or body is CharacterBody3D:
-		_player_in_range = true
-		_player_node = body as CharacterBody3D
-		if _game_ui == null:
-			_find_game_ui()
-		if _game_ui and _game_ui.has_method("show_interact_prompt"):
-			_game_ui.show_interact_prompt(true)
+	_try_trigger_win(body)
 
 
-func _on_body_exited(body: Node3D) -> void:
-	if body == _player_node or body.is_in_group("player"):
-		_player_in_range = false
-		_player_node = null
-		if _light:
-			_light.light_energy = 2.0
-		if _game_ui and _game_ui.has_method("show_interact_prompt"):
-			_game_ui.show_interact_prompt(false)
+func _on_body_shape_entered(_body_rid: RID, body: Node3D, _body_shape_index: int, _local_shape_index: int) -> void:
+	_try_trigger_win(body)
+
+
+func _on_area_entered(area: Area3D) -> void:
+	_try_trigger_win(area)
+
+
+func _is_player(node: Node) -> bool:
+	if node == null:
+		return false
+	if node.is_in_group("player"):
+		return true
+	if node is CharacterBody3D:
+		return true
+	var node_name := node.name.to_lower()
+	if node_name == "player" or "player" in node_name:
+		return true
+	var parent := node.get_parent()
+	if parent:
+		if parent.is_in_group("player") or parent is CharacterBody3D or "player" in parent.name.to_lower():
+			return true
+	return false
+
+
+func _try_trigger_win(candidate: Node) -> bool:
+	if _activated:
+		return false
+	if not _is_player(candidate):
+		return false
+
+	_activate()
+	return true
 
 
 func _activate() -> void:
 	if _activated:
 		return
+
 	if _game_ui == null:
 		_find_game_ui()
-	if _game_ui and _game_ui.get("game_ended") == true:
+
+	if _game_ui and bool(_game_ui.get("game_ended")):
 		return
 
 	_activated = true
-	_player_in_range = false
+	print("[DeconChamber] Player reached decontamination chamber! Triggering DECONTAMINATED win screen.")
 
-	# Visual press feedback
-	if _cap_mesh:
+	# Visual press feedback if cap mesh exists
+	if _cap_mesh and _cap_mesh.visible:
 		var tw := create_tween()
 		tw.tween_property(_cap_mesh, "position:y", 0.98, 0.08)
 	if _light:
 		_light.light_energy = 4.0
 
+	# Hide prompt and trigger win screen
 	if _game_ui:
 		if _game_ui.has_method("show_interact_prompt"):
 			_game_ui.show_interact_prompt(false)
 		if _game_ui.has_method("trigger_win"):
 			_game_ui.trigger_win()
+			return
+
+	# Fallback: search tree for any game_ui
+	var guis := get_tree().get_nodes_in_group("game_ui")
+	for g in guis:
+		if g.has_method("trigger_win"):
+			g.trigger_win()
+			return
+
+
+# Fallback manual interact support
+func _unhandled_input(event: InputEvent) -> void:
+	if _activated:
+		return
+	if event.is_action_pressed("interact", false):
+		# If player is anywhere in chamber or near
+		if is_instance_valid(_area):
+			for b in _area.get_overlapping_bodies():
+				if _is_player(b):
+					_activate()
+					return
+
+
+func reset_chamber() -> void:
+	_activated = false
+	if _cap_mesh and _cap_mesh.visible:
+		_cap_mesh.position.y = 1.05
+	if _light:
+		_light.light_energy = 2.0

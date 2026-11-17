@@ -33,8 +33,8 @@ func _ready() -> void:
 
 
 func _on_play_pressed() -> void:
-	# Transition into the game world
-	get_tree().change_scene_to_file("res://world/world.tscn")
+	# Transition into the game world via loading screen & shader pre-compilation
+	get_tree().change_scene_to_file("res://ui/loading_screen.tscn")
 
 
 func _on_quit_pressed() -> void:
