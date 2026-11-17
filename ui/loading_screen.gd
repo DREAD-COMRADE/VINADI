@@ -7,20 +7,20 @@ extends Control
 ## Styled with Rajdhani typography and clean white progress bar (new_theme.tres).
 ## ==============================================================================
 
-@export_file("*.tscn") var target_scene_path: String = "res://world/world.tscn"
+@export_file("*.scn", "*.tscn") var target_scene_path: String = "res://world/world.scn"
 
-# UI Nodes
-@onready var progress_bar: ProgressBar = %ProgressBar
-@onready var percent_label: Label = %PercentLabel
-@onready var status_label: Label = %StatusLabel
-@onready var tips_label: Label = %TipsLabel
-@onready var emblem: TextureRect = %Emblem
-@onready var fade_rect: ColorRect = %FadeRect
+# UI Nodes (safe references so user changes to loading_screen.tscn won't crash)
+@onready var progress_bar: ProgressBar = get_node_or_null("%ProgressBar")
+@onready var percent_label: Label = get_node_or_null("%PercentLabel")
+@onready var status_label: Label = get_node_or_null("%StatusLabel")
+@onready var tips_label: Label = get_node_or_null("%TipsLabel")
+@onready var emblem: TextureRect = get_node_or_null("%Emblem")
+@onready var fade_rect: ColorRect = get_node_or_null("%FadeRect")
 
 # Offscreen shader warmup nodes
-@onready var warmup_viewport: SubViewport = %WarmupViewport
-@onready var warmup_container: Node3D = %WarmupContainer
-@onready var warmup_camera: Camera3D = %WarmupCamera
+@onready var warmup_viewport: SubViewport = get_node_or_null("%WarmupViewport")
+@onready var warmup_container: Node3D = get_node_or_null("%WarmupContainer")
+@onready var warmup_camera: Camera3D = get_node_or_null("%WarmupCamera")
 
 enum State {
 	START,
@@ -58,6 +58,15 @@ const TIPS := [
 func _ready() -> void:
 	# Ensure mouse is visible during loading
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+	# Automatically prefer world.scn if it exists, fallback to world.tscn
+	if target_scene_path == "res://world/world.tscn" and ResourceLoader.exists("res://world/world.scn"):
+		target_scene_path = "res://world/world.scn"
+	elif not ResourceLoader.exists(target_scene_path):
+		if ResourceLoader.exists("res://world/world.scn"):
+			target_scene_path = "res://world/world.scn"
+		elif ResourceLoader.exists("res://world/world.tscn"):
+			target_scene_path = "res://world/world.tscn"
 
 	if progress_bar:
 		progress_bar.value = 0.0
@@ -245,7 +254,7 @@ func _perform_shader_warmup() -> void:
 			mi.material_override = mat
 			# Arrange in a grid in front of the warmup camera
 			var col := count % 10
-			var row := count / 10
+			var row := int(count / 10.0)
 			mi.position = Vector3((col - 5) * 0.25, (row - 3) * 0.25, 0.0)
 			warmup_container.add_child(mi)
 			count += 1
