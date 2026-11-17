@@ -1,133 +1,210 @@
-﻿## ===========================================================================
-## VINADI — Lightmap Bake Setup Tool
-## HOW TO RUN:
-##   1. Open world.scn in the Godot editor
-##   2. Script Editor → File → Open → tools/setup_lightmap.gd
-##   3. File → Run   (or the ▶ button in Script Editor toolbar)
-##   4. Check Output panel for the report
-##   5. Ctrl+S to save the scene
-##   6. Scene → Lightmap Baking → Bake Lightmaps
+﻿## ==============================================================================
+## VINADI — LIGHTMAP BAKE & UV2 SETUP TOOL
+## Follows official Godot documentation best practices:
+## https://docs.godotengine.org/en/stable/tutorials/3d/global_illumination/using_lightmap_gi.html
 ##
-## WHAT IT DOES:
-##   - Sets every Light3D   → light_bake_mode = BAKE_STATIC
-##   - Sets every MeshInstance3D → gi_mode = GI_MODE_STATIC
-##     (Godot auto-generates UV2 per-instance during bake — no manual unwrap needed)
-##   - Adds a LightmapGI node configured for this scene if one doesn't exist
-##   - Disables shadow casting on all lights (shadows baked into texture)
-## ===========================================================================
+## HOW TO USE:
+##   1. Open world.scn in Godot Editor.
+##   2. In Script Editor, open tools/setup_lightmap.gd.
+##   3. Click File -> Run (or Ctrl+Shift+X / play button in Script Editor).
+##   4. Watch the Output panel.
+##   5. Press Ctrl+S to save world.scn.
+##   6. Select LightmapGI in the Scene dock, or click:
+##      Scene -> Lightmap Baking -> Bake Lightmaps.
+## ==============================================================================
 @tool
 extends EditorScript
 
-## ── Tweak these before running ──────────────────────────────────────────────
-## Texel size: smaller = higher resolution lightmap, larger file & bake time.
-## 0.1  = fast preview bake  (run this first to check layout)
-## 0.06 = good quality / size balance  ← recommended for VINADI
-## 0.03 = high quality (slow bake, large texture)
-const TEXEL_SIZE         : float = 0.06  # maps to texel_scale in Godot 4.7
+# ── QUALITY & LIGHT-LEAK PREVENTION SETTINGS (Docs Best Practices) ────────────
 
-## Bake quality: 0=Low, 1=Medium, 2=High, 3=Ultra
-## Use 0 for fast preview, 1 for final
-const BAKE_QUALITY       : int   = 1
+## Base texel size (meters per texel) used when generating UV2 for ArrayMeshes.
+## Smaller = more UV space per polygon. 0.08 is optimal for modular walls/floors.
+const UNWRAP_TEXEL_SIZE: float = 0.08
 
-## Number of light bounces (indirect lighting passes)
-const BOUNCES            : int   = 2
+## LightmapGI global texel scale multiplier (Godot 4.7+).
+## 1.0 = standard 100% density. Use 1.0 for fast/balanced, 1.5 or 2.0 for ultra crisp.
+const LM_TEXEL_SCALE: float = 1.0
 
-## Max lightmap atlas texture size (px). 4096 is standard; 8192 for large scenes.
-const MAX_TEXTURE_SIZE   : int   = 4096
+## Bake quality: 0=Low, 1=Medium, 2=High, 3=Ultra.
+const LM_BAKE_QUALITY: int = 1
 
-## Interior scene = no sky contribution to indirect light
-const INTERIOR           : bool  = true
-## ─────────────────────────────────────────────────────────────────────────────
+## Indirect light bounces (2 or 3 is realistic for indoor corridors).
+const LM_BOUNCES: int = 3
+
+## Prevents bounce light leaks by ray-tracing bounces instead of texture sampling.
+const LM_USE_TEXTURE_FOR_BOUNCES: bool = false
+
+## Supersampling renders lightmap at higher res before downsampling.
+## Docs: "Helps reduce noise and light leaking, and produces better shadows."
+const LM_SUPERSAMPLING: bool = true
+const LM_SUPERSAMPLING_FACTOR: float = 2.0
+
+## Probe grid subdivision for dynamic objects (slide_door, player).
+## 0=Disabled, 1=Subdiv 4, 2=Subdiv 8, 3=Subdiv 16.
+const LM_PROBE_SUBDIV: int = 2
+
+## Ray offset for computing shadows. Default 0.0005 prevents shadow acne and leaks.
+const LM_BIAS: float = 0.0005
+
+## Atlas texture size. 4096 is standard.
+const LM_MAX_TEX_SIZE: int = 4096
 
 
 func _run() -> void:
 	var scene_root := get_scene()
 	if not scene_root:
-		push_error("[LightmapSetup] ERROR: No scene is open. Open world.scn first.")
+		push_error("[LightmapSetup] ERROR: No scene is currently open in the editor. Open world.scn first.")
 		return
 
 	print("")
-	print("╔══════════════════════════════════════════════╗")
-	print("║   VINADI — Lightmap Bake Setup               ║")
-	print("╚══════════════════════════════════════════════╝")
+	print("======================================================================")
+	print("   VINADI — LightmapGI & UV2 Preparation (Official Docs Standard)")
+	print("======================================================================")
 
-	var lights_baked   : int = 0
-	var lights_skipped : int = 0
-	var meshes_baked   : int = 0
-	var meshes_skipped : int = 0
+	# ── STEP 1: GENERATE UV2 FOR ALL UNIQUE ARRAYMESHES ───────────────────────
+	print(">> Step 1: Unwrapping UV2 for all ArrayMeshes in scene...")
+	var unique_meshes := {}
+	_collect_unique_meshes(scene_root, unique_meshes)
 
-	_walk(scene_root, lights_baked, lights_skipped, meshes_baked, meshes_skipped)
+	var unwrapped_count := 0
+	var already_unwrapped := 0
+	var failed_unwrap := 0
 
-	# ── Add or configure LightmapGI ──────────────────────────────────────────
-	var lmgi : LightmapGI = null
+	for m in unique_meshes.keys():
+		var am: ArrayMesh = m
+		var has_uv2 := false
+		if am.get_surface_count() > 0:
+			var arr := am.surface_get_arrays(0)
+			if arr[Mesh.ARRAY_TEX_UV2] != null and arr[Mesh.ARRAY_TEX_UV2].size() > 0:
+				has_uv2 = true
+
+		if has_uv2:
+			already_unwrapped += 1
+		else:
+			var err := am.lightmap_unwrap(Transform3D.IDENTITY, UNWRAP_TEXEL_SIZE)
+			if err == OK:
+				unwrapped_count += 1
+			else:
+				failed_unwrap += 1
+				push_warning("Failed to unwrap mesh: Error %d" % err)
+
+	print("   Unique meshes found:        %d" % unique_meshes.size())
+	print("   UV2 newly generated:        %d" % unwrapped_count)
+	print("   UV2 already present:        %d" % already_unwrapped)
+	if failed_unwrap > 0:
+		print("   UV2 unwrap failures:        %d" % failed_unwrap)
+
+	# ── STEP 2: CONFIGURE MESH GI MODES & DYNAMIC OBJECTS ─────────────────────
+	print("\n>> Step 2: Configuring MeshInstance3D GI Modes...")
+	var static_meshes := 0
+	var dynamic_meshes := 0
+
+	_configure_meshes(scene_root, static_meshes, dynamic_meshes)
+	print("   Static meshes (GI_MODE_STATIC):   %d" % static_meshes)
+	print("   Dynamic meshes (GI_MODE_DYNAMIC): %d (includes moving slide_door)" % dynamic_meshes)
+
+	# ── STEP 3: CONFIGURE ALL LIGHTS FOR BAKING ───────────────────────────────
+	print("\n>> Step 3: Configuring Lights...")
+	var lights_configured := 0
+	_configure_lights(scene_root, lights_configured)
+	print("   Lights set to BAKE_STATIC:  %d (with shadow_enabled = true for baking)" % lights_configured)
+
+	# ── STEP 4: SETUP / UPDATE LIGHTMAPGI NODE ────────────────────────────────
+	print("\n>> Step 4: Configuring LightmapGI (Anti-Leak & Probes)...")
+	var lmgi: LightmapGI = null
 	for child in scene_root.get_children():
 		if child is LightmapGI:
 			lmgi = child
 			break
 
-	var lmgi_new := false
 	if not lmgi:
 		lmgi = LightmapGI.new()
 		lmgi.name = "LightmapGI"
 		scene_root.add_child(lmgi)
 		lmgi.owner = scene_root
-		lmgi_new = true
-
-	lmgi.quality          = BAKE_QUALITY  as LightmapGI.BakeQuality
-	lmgi.bounces          = BOUNCES
-	lmgi.texel_scale      = TEXEL_SIZE
-	lmgi.max_texture_size = MAX_TEXTURE_SIZE
-	lmgi.use_denoiser     = true
-	lmgi.interior         = INTERIOR
-	lmgi.directional      = false   # saves memory; enable only if you need directional AO
-
-	print("")
-	print("── Results ─────────────────────────────────────")
-	print("  Lights → BAKE_STATIC:    %d  (skipped already-static: %d)" % [lights_baked, lights_skipped])
-	print("  Meshes → GI_MODE_STATIC: %d  (skipped already-static: %d)" % [meshes_baked, meshes_skipped])
-	if lmgi_new:
-		print("  LightmapGI:              ADDED to scene root")
+		print("   [+] Created new LightmapGI node at scene root.")
 	else:
-		print("  LightmapGI:              found & updated")
-	print("  Texel size:              %.3f m/px" % TEXEL_SIZE)
-	print("  Quality:                 %s" % (["Low","Medium","High","Ultra"][BAKE_QUALITY]))
-	print("  Bounces:                 %d" % BOUNCES)
-	print("")
-	print("── UV2 Note ─────────────────────────────────────")
-	print("  Your scene uses embedded ArrayMesh sub-resources.")
-	print("  Godot 4 auto-generates UV2 per-instance during bake.")
-	print("  No manual UV2 unwrap needed — the baker handles it.")
-	print("")
-	print("── Next Steps ───────────────────────────────────")
-	print("  1. Ctrl+S  → Save scene")
-	print("  2. Scene → Lightmap Baking → Bake Lightmaps")
-	print("     (Start with TEXEL_SIZE=0.1 / BAKE_QUALITY=0 for a fast preview)")
-	print("  3. Ctrl+S  → Save again after bake completes")
-	print("╔══════════════════════════════════════════════╗")
-	print("║   Setup complete — ready to bake!            ║")
-	print("╚══════════════════════════════════════════════╝")
-	print("")
+		print("   [i] Existing LightmapGI node found and updated.")
+
+	# Apply Anti-Leak and Performance Settings
+	lmgi.quality = LM_BAKE_QUALITY as LightmapGI.BakeQuality
+	lmgi.bounces = LM_BOUNCES
+	lmgi.texel_scale = LM_TEXEL_SCALE
+	lmgi.max_texture_size = LM_MAX_TEX_SIZE
+	lmgi.bias = LM_BIAS
+
+	# Anti-leak options from documentation
+	lmgi.supersampling = LM_SUPERSAMPLING
+	lmgi.supersampling_factor = LM_SUPERSAMPLING_FACTOR
+	lmgi.use_texture_for_bounces = LM_USE_TEXTURE_FOR_BOUNCES
+	lmgi.interior = true # Indoor facility — no sky rays
+	lmgi.environment_mode = 0 # ENVIRONMENT_MODE_DISABLED (prevents sky leaks)
+	lmgi.generate_probes_subdiv = LM_PROBE_SUBDIV # Generates probes for dynamic slide_door & player
+	lmgi.use_denoiser = true
+	lmgi.denoiser_strength = 0.08 # Gentle denoise to prevent smearing dark room edges
+
+	print("   Quality:                    %s" % (["Low", "Medium", "High", "Ultra"][LM_BAKE_QUALITY]))
+	print("   Texel Scale:                %.2f (100%% density)" % LM_TEXEL_SCALE)
+	print("   Bounces:                    %d (ray-traced: %s)" % [LM_BOUNCES, str(not LM_USE_TEXTURE_FOR_BOUNCES)])
+	print("   Supersampling:              %s (Factor: %.1fx)" % [str(LM_SUPERSAMPLING), LM_SUPERSAMPLING_FACTOR])
+	print("   Interior Mode:              ENABLED (No sky light leaks)")
+	print("   Environment Mode:           DISABLED (0)")
+	print("   Light Probes:               SUBDIV %d (Lights slide_door & Player)" % LM_PROBE_SUBDIV)
+
+	print("\n======================================================================")
+	print("   SETUP COMPLETE!")
+	print("   NEXT STEPS:")
+	print("   1. Press Ctrl+S to save world.scn.")
+	print("   2. Go to Scene -> Lightmap Baking -> Bake Lightmaps.")
+	print("======================================================================\n")
 
 
-func _walk(node: Node, lights_baked: int, lights_skipped: int,
-		meshes_baked: int, meshes_skipped: int) -> void:
-
-	if node is Light3D:
-		var light := node as Light3D
-		if light.light_bake_mode != Light3D.BAKE_STATIC:
-			light.light_bake_mode = Light3D.BAKE_STATIC
-			light.shadow_enabled  = false   # shadows baked into lightmap texture
-			lights_baked += 1
-		else:
-			lights_skipped += 1
-
-	elif node is MeshInstance3D:
+func _collect_unique_meshes(node: Node, dict: Dictionary) -> void:
+	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
-		if mi.gi_mode != GeometryInstance3D.GI_MODE_STATIC:
-			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
-			meshes_baked += 1
+		if mi.mesh is ArrayMesh:
+			dict[mi.mesh] = true
+	for child in node.get_children():
+		_collect_unique_meshes(child, dict)
+
+
+func _configure_meshes(node: Node, static_count: int, dynamic_count: int) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		var is_dynamic := false
+
+		# Check if this node is the moving slide door or part of it
+		var n_name := node.name.to_lower()
+		var p_name := node.get_parent().name.to_lower() if node.get_parent() else ""
+		var scr = node.get_script()
+		var p_scr = node.get_parent().get_script() if node.get_parent() else null
+
+		if (scr and "DoorController" in scr.resource_path) or (p_scr and "DoorController" in p_scr.resource_path):
+			is_dynamic = true
+		elif n_name == "slide_door" or (p_name == "slide_door" and not "frame" in n_name):
+			is_dynamic = true
+
+		if is_dynamic:
+			# Dynamic moving objects must NOT be baked statically
+			mi.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+			dynamic_count += 1
+			print("   [DYNAMIC] Set %s to GI_MODE_DYNAMIC (will be lit by light probes)" % node.get_path())
 		else:
-			meshes_skipped += 1
+			# All other geometry is static
+			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+			static_count += 1
 
 	for child in node.get_children():
-		_walk(child, lights_baked, lights_skipped, meshes_baked, meshes_skipped)
+		_configure_meshes(child, static_count, dynamic_count)
+
+
+func _configure_lights(node: Node, count: int) -> void:
+	if node is Light3D:
+		var light := node as Light3D
+		light.light_bake_mode = Light3D.BAKE_STATIC
+		# Ensure shadows are enabled so lightmapper bakes shadows and doesn't leak through walls
+		light.shadow_enabled = true
+		count += 1
+
+	for child in node.get_children():
+		_configure_lights(child, count)
