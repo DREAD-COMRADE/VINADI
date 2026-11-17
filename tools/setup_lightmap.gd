@@ -28,14 +28,20 @@ const LM_TEXEL_SCALE: float = 1.0
 ## Bake quality: Low, Medium, High, Ultra.
 const LM_BAKE_QUALITY: LightmapGI.BakeQuality = LightmapGI.BAKE_QUALITY_MEDIUM
 
-## Indirect light bounces (2 or 3 is realistic for indoor corridors).
-const LM_BOUNCES: int = 3
+## Indirect light bounces (2 is optimal for indoor corridors).
+const LM_BOUNCES: int = 2
+
+## Indirect bounce energy multiplier (0.35 - 0.5 prevents radioactive blowout).
+const LM_BOUNCE_INDIRECT_ENERGY: float = 0.4
+
+## Whether to use directional lightmaps. Set to false for Compatibility (GLES3) renderer
+## to avoid driver texture allocation errors and save VRAM.
+const LM_DIRECTIONAL: bool = false
 
 ## Prevents bounce light leaks by ray-tracing bounces instead of texture sampling.
-const LM_USE_TEXTURE_FOR_BOUNCES: bool = false
+const LM_USE_TEXTURE_FOR_BOUNCES: bool = true
 
 ## Supersampling renders lightmap at higher res before downsampling.
-## Docs: "Helps reduce noise and light leaking, and produces better shadows."
 const LM_SUPERSAMPLING: bool = true
 const LM_SUPERSAMPLING_FACTOR: float = 2.0
 
@@ -44,6 +50,14 @@ const LM_PROBE_SUBDIV: LightmapGI.GenerateProbes = LightmapGI.GENERATE_PROBES_SU
 
 ## Ray offset for computing shadows. Default 0.0005 prevents shadow acne and leaks.
 const LM_BIAS: float = 0.0005
+
+## Maximum light energy allowed for baking. Real-time lights with 4.0 - 6.5 energy
+## cause massive overexposure in baked lightmaps. Normalizing them to <= 2.2 keeps
+## the mood dark, atmospheric, and properly exposed.
+const MAX_BAKE_LIGHT_ENERGY: float = 2.0
+
+## Indirect energy multiplier on individual lights (caps AreaLights from 5.45 down to 0.4).
+const TARGET_LIGHT_INDIRECT_ENERGY: float = 0.4
 
 ## Atlas texture size. 4096 is standard.
 const LM_MAX_TEX_SIZE: int = 4096
@@ -128,6 +142,8 @@ func _run() -> void:
 	# Apply Anti-Leak and Performance Settings
 	lmgi.quality = LM_BAKE_QUALITY
 	lmgi.bounces = LM_BOUNCES
+	lmgi.bounce_indirect_energy = LM_BOUNCE_INDIRECT_ENERGY
+	lmgi.directional = LM_DIRECTIONAL
 	lmgi.texel_scale = LM_TEXEL_SCALE
 	lmgi.max_texture_size = LM_MAX_TEX_SIZE
 	lmgi.bias = LM_BIAS
@@ -144,7 +160,8 @@ func _run() -> void:
 
 	print("   Quality:                    %s" % (["Low", "Medium", "High", "Ultra"][int(LM_BAKE_QUALITY)]))
 	print("   Texel Scale:                %.2f (100%% density)" % LM_TEXEL_SCALE)
-	print("   Bounces:                    %d (ray-traced: %s)" % [LM_BOUNCES, str(not LM_USE_TEXTURE_FOR_BOUNCES)])
+	print("   Bounces:                    %d (indirect scale: %.2f)" % [LM_BOUNCES, LM_BOUNCE_INDIRECT_ENERGY])
+	print("   Directional:                %s (avoids GLES3 driver texture crash)" % str(LM_DIRECTIONAL))
 	print("   Supersampling:              %s (Factor: %.1fx)" % [str(LM_SUPERSAMPLING), LM_SUPERSAMPLING_FACTOR])
 	print("   Interior Mode:              ENABLED (No sky light leaks)")
 	print("   Environment Mode:           DISABLED")
@@ -203,6 +220,16 @@ func _configure_lights(node: Node, count: int) -> void:
 		light.light_bake_mode = Light3D.BAKE_STATIC
 		# Ensure shadows are enabled so lightmapper bakes shadows and doesn't leak through walls
 		light.shadow_enabled = true
+
+		# Balance light energies for baking:
+		# In unbaked real-time lighting, lights had energy 4.0-6.4 to fake ambient lighting.
+		# When baked with bounces, this causes massive yellow blowout.
+		if light.light_energy > MAX_BAKE_LIGHT_ENERGY:
+			light.light_energy = MAX_BAKE_LIGHT_ENERGY
+
+		# Cap indirect energy (AreaLights were set to 5.45, multiplying into a nuclear glow)
+		light.light_indirect_energy = TARGET_LIGHT_INDIRECT_ENERGY
+
 		count += 1
 
 	for child in node.get_children():
