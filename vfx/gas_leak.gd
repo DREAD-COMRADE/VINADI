@@ -1,9 +1,9 @@
-@tool
+﻿@tool
 class_name GasLeakVFX
 extends Node3D
 
 ## ==============================================================================
-## VINADI — PRESSURIZED GAS LEAK VFX & HAZARD CONTROLLER
+## VINADI â€” PRESSURIZED GAS LEAK VFX & HAZARD CONTROLLER
 ## Fully tunable, high-performance GPU particle jet for pipes, valves, and ruptures.
 ## Features:
 ## - 8x8 flipbook smoke texture with dynamic expansion, damping, and turbulence
@@ -36,13 +36,13 @@ signal player_exited_gas(player: Node3D)
 		_apply_parameters()
 
 ## How long particles live before dissipating (seconds). Controls the length of the jet stream.
-@export_range(0.2, 4.0, 0.05) var particle_lifetime: float = 1.3:
+@export_range(0.2, 4.0, 0.05) var particle_lifetime: float = 1.0:
 	set(val):
 		particle_lifetime = val
 		_apply_parameters()
 
 ## Density / number of active particles.
-@export_range(10, 200, 5) var particle_amount: int = 65:
+@export_range(10, 200, 5) var particle_amount: int = 40:
 	set(val):
 		particle_amount = val
 		_apply_parameters()
@@ -73,7 +73,7 @@ signal player_exited_gas(player: Node3D)
 		_apply_parameters()
 
 ## Atmospheric turbulence strength (GPU noise). Adds organic swirls and eddies.
-@export_range(0.0, 3.0, 0.05) var turbulence_strength: float = 0.9:
+@export_range(0.0, 3.0, 0.05) var turbulence_strength: float = 0.6:
 	set(val):
 		turbulence_strength = val
 		_apply_parameters()
@@ -100,6 +100,16 @@ signal player_exited_gas(player: Node3D)
 			_gpu_particles.emitting = emitting
 		if _hazard_area:
 			_hazard_area.monitoring = emitting
+
+
+@export_group("LOD & Performance")
+## Distance at which particles are disabled (meters). 0 = always on.
+@export_range(0.0, 50.0, 1.0) var lod_disable_distance: float = 20.0:
+	set(val):
+		lod_disable_distance = val
+		if _gpu_particles and lod_disable_distance > 0.0:
+			_gpu_particles.visibility_range_end = lod_disable_distance
+			_gpu_particles.visibility_range_end_margin = 2.0
 
 @export_group("Collision Hazard & Mask Damage")
 ## Enable collision detection and player gas mask degradation.
@@ -298,7 +308,7 @@ func _apply_parameters() -> void:
 	_gpu_particles.amount = maxi(int(particle_amount * clampf(pressure, 0.4, 3.5)), 8)
 	_gpu_particles.lifetime = maxf(particle_lifetime, 0.1)
 	_gpu_particles.explosiveness = 0.0
-	_gpu_particles.fixed_fps = 60
+	_gpu_particles.fixed_fps = 30
 
 	if _hazard_area:
 		_hazard_area.monitoring = emitting and damage_enabled
@@ -339,6 +349,11 @@ func _apply_parameters() -> void:
 	# QuadMesh expansion size
 	if _quad_mesh:
 		_quad_mesh.size = Vector2(max_expansion_scale, max_expansion_scale)
+
+	# LOD: disable particles beyond lod_disable_distance
+	if lod_disable_distance > 0.0:
+		_gpu_particles.visibility_range_end = lod_disable_distance
+		_gpu_particles.visibility_range_end_margin = 2.0
 
 	# Update collision shape
 	_update_hazard_shape()

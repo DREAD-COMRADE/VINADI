@@ -137,7 +137,6 @@ func _process(delta: float) -> void:
 		_hud.set_countdown(time_remaining, total_time)
 		_sync_gas_mask_hud()
 		_sync_boost_hud()
-		_sync_boost_hud()
 
 	if time_remaining <= 0.0:
 		trigger_game_over()
