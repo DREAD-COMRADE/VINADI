@@ -23,7 +23,7 @@ extends EditorScript
 ## 0.1  = fast preview bake  (run this first to check layout)
 ## 0.06 = good quality / size balance  ← recommended for VINADI
 ## 0.03 = high quality (slow bake, large texture)
-const TEXEL_SIZE         : float = 0.06
+const TEXEL_SIZE         : float = 0.06  # maps to texel_scale in Godot 4.7
 
 ## Bake quality: 0=Low, 1=Medium, 2=High, 3=Ultra
 ## Use 0 for fast preview, 1 for final
@@ -75,7 +75,7 @@ func _run() -> void:
 
 	lmgi.quality          = BAKE_QUALITY  as LightmapGI.BakeQuality
 	lmgi.bounces          = BOUNCES
-	lmgi.texel_size       = TEXEL_SIZE
+	lmgi.texel_scale      = TEXEL_SIZE
 	lmgi.max_texture_size = MAX_TEXTURE_SIZE
 	lmgi.use_denoiser     = true
 	lmgi.interior         = INTERIOR
