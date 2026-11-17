@@ -37,16 +37,32 @@
 @export var boost_energy_max: float = 100.0
 ## Energy consumed per second while boosting
 @export var boost_energy_drain: float = 45.0
-## Energy restored per second while recovering
-@export var boost_energy_regen: float = 30.0
 ## Minimum energy required to activate boost
 @export var boost_min_energy: float = 20.0
-## Delay before energy starts recovering after boost ends
-@export var boost_recovery_delay: float = 0.8
-## Minimum time before boost can be activated again
-@export var boost_cooldown: float = 1.0
 ## Speed multiplier applied to slide entry speed when coming out of boost
 @export_range(1.0, 1.5, 0.01) var boost_slide_multiplier: float = 1.08
+
+@export_subgroup("Dynamic Regeneration")
+## Enable dynamic regeneration (slower when empty, faster when near full)
+@export var boost_dynamic_regen: bool = true
+## Regeneration rate (energy/sec) when tank is at 0% (slower recovery after full drain)
+@export var boost_energy_regen_empty: float = 15.0
+## Regeneration rate (energy/sec) when tank is near 100% (faster recovery for short bursts)
+@export var boost_energy_regen_full: float = 42.0
+## Curve shaping: 1.0 = linear. Values > 1.0 keep regen slow for longer after deep drain.
+@export_range(0.5, 3.0, 0.1) var boost_regen_curve_exp: float = 1.0
+## Fallback flat regeneration rate (used if boost_dynamic_regen is unchecked)
+@export var boost_energy_regen: float = 30.0
+
+@export_subgroup("Delays & Exhaustion Penalty")
+## Normal delay before energy recovers after releasing boost
+@export var boost_recovery_delay: float = 0.6
+## Normal lockout cooldown before boost can be activated again
+@export var boost_cooldown: float = 0.8
+## Recovery delay applied ONLY when player drains energy completely to 0%
+@export var boost_exhausted_delay: float = 1.4
+## Lockout cooldown applied ONLY when player drains energy completely to 0%
+@export var boost_exhausted_cooldown: float = 1.6
 
 # ── Slide ─────────────────────────────────────────────────────────────────────
 @export_group("Slide")
@@ -273,8 +289,15 @@ func _tick_movement_resources(delta: float) -> void:
 		boost_recovery_timer = maxf(boost_recovery_timer - delta, 0.0)
 
 		if boost_recovery_timer <= 0.0 and boost_cooldown_timer <= 0.0:
+			var current_regen: float = boost_energy_regen
+			if boost_dynamic_regen:
+				var ratio := clampf(boost_energy / maxf(boost_energy_max, 0.001), 0.0, 1.0)
+				if boost_regen_curve_exp != 1.0:
+					ratio = pow(ratio, boost_regen_curve_exp)
+				current_regen = lerpf(boost_energy_regen_empty, boost_energy_regen_full, ratio)
+
 			boost_energy = minf(
-				boost_energy + boost_energy_regen * delta,
+				boost_energy + current_regen * delta,
 				boost_energy_max
 			)
 
@@ -396,8 +419,14 @@ func _stop_boost() -> void:
 	if not is_boosting:
 		return
 	is_boosting = false
-	boost_cooldown_timer = boost_cooldown
-	boost_recovery_timer = boost_recovery_delay
+
+	var is_empty: bool = boost_energy <= 0.001
+	if is_empty:
+		boost_cooldown_timer = boost_exhausted_cooldown
+		boost_recovery_timer = boost_exhausted_delay
+	else:
+		boost_cooldown_timer = boost_cooldown
+		boost_recovery_timer = boost_recovery_delay
 
 
 func _update_boost(delta: float, can_boost: bool) -> void:
@@ -675,3 +704,10 @@ func get_boost_min_energy() -> float: return boost_min_energy
 func get_boost_cooldown() -> float: return boost_cooldown_timer
 func can_activate_boost() -> bool:
 	return boost_energy >= boost_min_energy and boost_cooldown_timer <= 0.0
+func get_current_boost_regen_rate() -> float:
+	if not boost_dynamic_regen:
+		return boost_energy_regen
+	var ratio := clampf(boost_energy / maxf(boost_energy_max, 0.001), 0.0, 1.0)
+	if boost_regen_curve_exp != 1.0:
+		ratio = pow(ratio, boost_regen_curve_exp)
+	return lerpf(boost_energy_regen_empty, boost_energy_regen_full, ratio)
