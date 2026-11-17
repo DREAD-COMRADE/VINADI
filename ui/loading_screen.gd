@@ -40,6 +40,12 @@ var _tip_time: float = 0.0
 var _tip_index: int = 0
 var _world_instance: Node = null
 
+# Minimum time the loading screen is shown before transitioning (seconds).
+# Ensures shaders/PSOs are fully compiled and GPU is warmed up.
+const MIN_DISPLAY_TIME: float = 20.0
+var _elapsed: float = 0.0
+var _warmup_done: bool = false
+
 const TIPS := [
 	"MOVEMENT: SPRINT (SHIFT) · BOOST (Q) · SLIDE (CTRL) · JUMP (SPACE)",
 	"BOOST ASSIST: SPRINT INTO A BOOST, THEN SLIDE TO CARRY MAXIMUM SPEED",
@@ -77,6 +83,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_elapsed += delta
+
 	# Breathing emblem animation
 	_pulse_time += delta * 3.0
 	if emblem:
@@ -113,9 +121,20 @@ func _process(delta: float) -> void:
 			pass
 
 		State.FINALIZING:
-			if _display_progress >= 99.5:
-				_state = State.DONE
-				_transition_to_game()
+			# Hold until BOTH warmup is done AND minimum display time has passed
+			var time_ready: bool = _elapsed >= MIN_DISPLAY_TIME
+			if not time_ready:
+				# Crawl 95→99 over remaining time, never hitting 100 until ready
+				var time_ratio: float = clampf(_elapsed / MIN_DISPLAY_TIME, 0.0, 1.0)
+				_target_progress = lerpf(95.0, 99.0, time_ratio)
+				if status_label:
+					var secs_left: int = int(ceil(MIN_DISPLAY_TIME - _elapsed))
+					status_label.text = "SYSTEM READY IN %d..." % secs_left
+			else:
+				_target_progress = 100.0
+				if _display_progress >= 99.5 and _warmup_done:
+					_state = State.DONE
+					_transition_to_game()
 
 
 func _handle_streaming() -> void:
@@ -161,9 +180,11 @@ func _start_instantiation_and_warmup() -> void:
 
 	await _perform_shader_warmup()
 
-	# Ready to finalize
+	# Ready to finalize — wait for both warmup AND min display time
+	_warmup_done = true
 	_state = State.FINALIZING
-	_target_progress = 100.0
+	# Don't force target to 100 here — let the FINALIZING handler drive it
+	# based on elapsed time so the bar crawls naturally
 	if status_label:
 		status_label.text = "DECONTAMINATION PROTOCOL READY"
 

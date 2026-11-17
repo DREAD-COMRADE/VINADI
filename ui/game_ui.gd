@@ -348,7 +348,7 @@ func _build_pause_screen(parent: Control, font: FontFile) -> Control:
 	restart_btn.pressed.connect(func():
 		get_tree().paused = false
 		Engine.time_scale = 1.0
-		get_tree().change_scene_to_file("res://ui/loading_screen.tscn")
+		get_tree().reload_current_scene()
 	)
 	btn_vbox.add_child(restart_btn)
 
@@ -424,7 +424,7 @@ func _build_end_screen(
 	retry_btn.pressed.connect(func():
 		Engine.time_scale = 1.0
 		get_tree().paused = false
-		get_tree().change_scene_to_file("res://ui/loading_screen.tscn")
+		get_tree().reload_current_scene()
 	)
 	btn_row.add_child(retry_btn)
 
