@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://c5ky0sdjc621m"]
+
+[ext_resource type="Script" path="res://vfx/gas_leak.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bixnxg1tdm7il" path="res://vfx/T_smoke_flipbook.png" id="2_flipbook"]
+
+[sub_resource type="Curve" id="Curve_scale"]
+_data = [Vector2(0, 0.12), 0.0, 2.0, 0, 0, Vector2(0.35, 0.65), 1.0, 0.8, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_scale"]
+curve = SubResource("Curve_scale")
+
+[sub_resource type="Gradient" id="Gradient_alpha"]
+offsets = PackedFloat32Array(0, 0.06, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.85, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_color"]
+gradient = SubResource("Gradient_alpha")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_gas"]
+direction = Vector3(0, 0, -1)
+spread = 18.0
+initial_velocity_min = 9.0
+initial_velocity_max = 14.0
+gravity = Vector3(0, 0.6, 0)
+damping_min = 2.8
+damping_max = 4.4
+scale_curve = SubResource("CurveTexture_scale")
+color = Color(0.76, 0.88, 0.72, 0.55)
+color_ramp = SubResource("GradientTexture1D_color")
+turbulence_enabled = true
+turbulence_noise_strength = 0.9
+turbulence_noise_scale = 2.5
+turbulence_noise_speed = Vector3(0.6, 0.6, 0.6)
+anim_speed_min = 1.0
+anim_speed_max = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_smoke"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_flipbook")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 8
+particles_anim_v_frames = 8
+particles_anim_loop = false
+proximity_fade_enabled = true
+proximity_fade_distance = 0.35
+
+[sub_resource type="QuadMesh" id="QuadMesh_smoke"]
+size = Vector2(2.4, 2.4)
+
+[node name="GasLeak" type="Node3D" unique_id=229165693]
+script = ExtResource("1_script")
+
+[node name="GasParticles" type="GPUParticles3D" parent="." unique_id=752199174]
+material_override = SubResource("StandardMaterial3D_smoke")
+amount = 65
+lifetime = 1.3
+fixed_fps = 60
+process_material = SubResource("ParticleProcessMaterial_gas")
+draw_pass_1 = SubResource("QuadMesh_smoke")
