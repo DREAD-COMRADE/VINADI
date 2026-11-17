@@ -25,8 +25,8 @@ const UNWRAP_TEXEL_SIZE: float = 0.08
 ## 1.0 = standard 100% density. Use 1.0 for fast/balanced, 1.5 or 2.0 for ultra crisp.
 const LM_TEXEL_SCALE: float = 1.0
 
-## Bake quality: 0=Low, 1=Medium, 2=High, 3=Ultra.
-const LM_BAKE_QUALITY: int = 1
+## Bake quality: Low, Medium, High, Ultra.
+const LM_BAKE_QUALITY: LightmapGI.BakeQuality = LightmapGI.BAKE_QUALITY_MEDIUM
 
 ## Indirect light bounces (2 or 3 is realistic for indoor corridors).
 const LM_BOUNCES: int = 3
@@ -40,8 +40,7 @@ const LM_SUPERSAMPLING: bool = true
 const LM_SUPERSAMPLING_FACTOR: float = 2.0
 
 ## Probe grid subdivision for dynamic objects (slide_door, player).
-## 0=Disabled, 1=Subdiv 4, 2=Subdiv 8, 3=Subdiv 16.
-const LM_PROBE_SUBDIV: int = 2
+const LM_PROBE_SUBDIV: LightmapGI.GenerateProbes = LightmapGI.GENERATE_PROBES_SUBDIV_8
 
 ## Ray offset for computing shadows. Default 0.0005 prevents shadow acne and leaks.
 const LM_BIAS: float = 0.0005
@@ -127,7 +126,7 @@ func _run() -> void:
 		print("   [i] Existing LightmapGI node found and updated.")
 
 	# Apply Anti-Leak and Performance Settings
-	lmgi.quality = LM_BAKE_QUALITY as LightmapGI.BakeQuality
+	lmgi.quality = LM_BAKE_QUALITY
 	lmgi.bounces = LM_BOUNCES
 	lmgi.texel_scale = LM_TEXEL_SCALE
 	lmgi.max_texture_size = LM_MAX_TEX_SIZE
@@ -138,18 +137,18 @@ func _run() -> void:
 	lmgi.supersampling_factor = LM_SUPERSAMPLING_FACTOR
 	lmgi.use_texture_for_bounces = LM_USE_TEXTURE_FOR_BOUNCES
 	lmgi.interior = true # Indoor facility — no sky rays
-	lmgi.environment_mode = 0 # ENVIRONMENT_MODE_DISABLED (prevents sky leaks)
+	lmgi.environment_mode = LightmapGI.ENVIRONMENT_MODE_DISABLED # Prevents sky leaks
 	lmgi.generate_probes_subdiv = LM_PROBE_SUBDIV # Generates probes for dynamic slide_door & player
 	lmgi.use_denoiser = true
 	lmgi.denoiser_strength = 0.08 # Gentle denoise to prevent smearing dark room edges
 
-	print("   Quality:                    %s" % (["Low", "Medium", "High", "Ultra"][LM_BAKE_QUALITY]))
+	print("   Quality:                    %s" % (["Low", "Medium", "High", "Ultra"][int(LM_BAKE_QUALITY)]))
 	print("   Texel Scale:                %.2f (100%% density)" % LM_TEXEL_SCALE)
 	print("   Bounces:                    %d (ray-traced: %s)" % [LM_BOUNCES, str(not LM_USE_TEXTURE_FOR_BOUNCES)])
 	print("   Supersampling:              %s (Factor: %.1fx)" % [str(LM_SUPERSAMPLING), LM_SUPERSAMPLING_FACTOR])
 	print("   Interior Mode:              ENABLED (No sky light leaks)")
-	print("   Environment Mode:           DISABLED (0)")
-	print("   Light Probes:               SUBDIV %d (Lights slide_door & Player)" % LM_PROBE_SUBDIV)
+	print("   Environment Mode:           DISABLED")
+	print("   Light Probes:               SUBDIV %d (Lights slide_door & Player)" % int(LM_PROBE_SUBDIV))
 
 	print("\n======================================================================")
 	print("   SETUP COMPLETE!")
