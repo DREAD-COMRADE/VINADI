@@ -32,10 +32,28 @@ func _ready() -> void:
 	add_to_group("game_ui")
 	layer = 6
 	time_remaining = total_time
+	_create_entry_fade_curtain()
 	call_deferred("_setup_hud")
 	call_deferred("_setup_music")
 	_build_popups()
 	is_running = true
+
+
+func _create_entry_fade_curtain() -> void:
+	var curtain := ColorRect.new()
+	curtain.name = "EntryFadeCurtain"
+	curtain.color = Color(0, 0, 0, 1)
+	curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(curtain)
+
+	# Allow the GPU to compile shaders and upload textures over the first 2 frames
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var tw := create_tween()
+	tw.tween_property(curtain, "color:a", 0.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(curtain.queue_free)
 
 
 func _setup_music() -> void:
