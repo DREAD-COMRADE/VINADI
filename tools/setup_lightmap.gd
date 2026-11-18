@@ -17,27 +17,28 @@ extends EditorScript
 
 # ── QUALITY & LIGHT-LEAK PREVENTION SETTINGS (Docs Best Practices) ────────────
 
-## SET TO TRUE TO RUN DIAGNOSTIC ISOLATION TEST (Step 4 from checklist):
+## SET TO TRUE TO RUN DIAGNOSTIC ISOLATION TEST:
 ## High Quality, 0 Bounces, No Denoiser, No Supersampling, Directional OFF.
 ## Isolates pure direct lighting to verify whether blotches come from bounces or denoiser.
 const USE_DIAGNOSTIC_MODE: bool = false
 
 ## Base texel size (meters per texel) used when generating UV2 for ArrayMeshes.
-## Smaller = more UV space per polygon. 0.08 is optimal for modular walls/floors.
-const UNWRAP_TEXEL_SIZE: float = 0.08
+## Smaller = more UV space per polygon. 0.025 gives ~82x82 texels per wall (vs 26x26 before),
+## eliminating the low-resolution bilinear blob stretching entirely.
+const UNWRAP_TEXEL_SIZE: float = 0.025
 
 ## LightmapGI global texel scale multiplier (Godot 4.7+).
-## 1.0 = standard 100% density.
-const LM_TEXEL_SCALE: float = 1.0
+## 2.0 doubles atlas resolution per surface, eliminating soft blobs.
+const LM_TEXEL_SCALE: float = 2.0
 
-## Bake quality: Low, Medium, High, Ultra.
-const LM_BAKE_QUALITY: LightmapGI.BakeQuality = LightmapGI.BAKE_QUALITY_HIGH if USE_DIAGNOSTIC_MODE else LightmapGI.BAKE_QUALITY_MEDIUM
+## Bake quality: Ultra provides a huge jump in sample count, eliminating noisy patches.
+const LM_BAKE_QUALITY: LightmapGI.BakeQuality = LightmapGI.BAKE_QUALITY_ULTRA
 
-## Indirect light bounces (0 in diagnostic mode to isolate direct light; 2 for production).
+## Indirect light bounces (2 is optimal for indoor corridors).
 const LM_BOUNCES: int = 0 if USE_DIAGNOSTIC_MODE else 2
 
 ## Indirect bounce energy multiplier (0.35 - 0.5 prevents radioactive blowout).
-const LM_BOUNCE_INDIRECT_ENERGY: float = 0.4
+const LM_BOUNCE_INDIRECT_ENERGY: float = 0.35
 
 ## Whether to use directional lightmaps. Kept OFF for Web & Compatibility (GLES3)
 ## to avoid driver texture allocation issues and save VRAM.
@@ -50,8 +51,10 @@ const LM_USE_TEXTURE_FOR_BOUNCES: bool = true
 const LM_SUPERSAMPLING: bool = false if USE_DIAGNOSTIC_MODE else true
 const LM_SUPERSAMPLING_FACTOR: float = 2.0
 
-## Denoiser: OFF in diagnostic mode to test if denoiser is the source of blotches.
+## Denoiser: Strength 0.3 cleans noise effectively without creating watercolor smear.
 const LM_USE_DENOISER: bool = false if USE_DIAGNOSTIC_MODE else true
+const LM_DENOISER_STRENGTH: float = 0.3
+const LM_DENOISER_RANGE: int = 10
 
 ## Probe grid subdivision for dynamic objects (slide_door, player).
 const LM_PROBE_SUBDIV: LightmapGI.GenerateProbes = LightmapGI.GENERATE_PROBES_SUBDIV_8
@@ -60,12 +63,12 @@ const LM_PROBE_SUBDIV: LightmapGI.GenerateProbes = LightmapGI.GENERATE_PROBES_SU
 const LM_BIAS: float = 0.0005
 
 ## Maximum light energy allowed for baking. Real-time lights with 4.0 - 6.5 energy
-## cause massive overexposure in baked lightmaps. Normalizing them to <= 2.2 keeps
+## cause massive overexposure in baked lightmaps. Normalizing them to <= 1.8 keeps
 ## the mood dark, atmospheric, and properly exposed.
-const MAX_BAKE_LIGHT_ENERGY: float = 2.0
+const MAX_BAKE_LIGHT_ENERGY: float = 1.8
 
-## Indirect energy multiplier on individual lights (caps AreaLights from 5.45 down to 0.4).
-const TARGET_LIGHT_INDIRECT_ENERGY: float = 0.4
+## Indirect energy multiplier on individual lights (caps AreaLights from 5.45 down to 0.3).
+const TARGET_LIGHT_INDIRECT_ENERGY: float = 0.3
 
 ## Atlas texture size. 4096 is standard.
 const LM_MAX_TEX_SIZE: int = 4096
@@ -164,15 +167,16 @@ func _run() -> void:
 	lmgi.environment_mode = LightmapGI.ENVIRONMENT_MODE_DISABLED # Prevents sky leaks
 	lmgi.generate_probes_subdiv = LM_PROBE_SUBDIV # Generates probes for dynamic slide_door & player
 	lmgi.use_denoiser = LM_USE_DENOISER
-	lmgi.denoiser_strength = 0.08 # Gentle denoise to prevent smearing dark room edges
+	lmgi.denoiser_strength = LM_DENOISER_STRENGTH
+	lmgi.denoiser_range = LM_DENOISER_RANGE
 
 	print("   Mode:                       %s" % ("DIAGNOSTIC (0 Bounces, No Denoiser)" if USE_DIAGNOSTIC_MODE else "PRODUCTION"))
 	print("   Quality:                    %s" % (["Low", "Medium", "High", "Ultra"][int(LM_BAKE_QUALITY)]))
-	print("   Texel Scale:                %.2f (100%% density)" % LM_TEXEL_SCALE)
+	print("   Texel Scale:                %.2f (200%% density)" % LM_TEXEL_SCALE)
 	print("   Bounces:                    %d (indirect scale: %.2f)" % [LM_BOUNCES, LM_BOUNCE_INDIRECT_ENERGY])
 	print("   Directional:                %s (avoids GLES3 driver texture crash)" % str(LM_DIRECTIONAL))
 	print("   Supersampling:              %s" % (str(LM_SUPERSAMPLING) if not USE_DIAGNOSTIC_MODE else "OFF (Diagnostic)"))
-	print("   Denoiser:                   %s" % ("ON (0.08)" if LM_USE_DENOISER else "OFF (Diagnostic)"))
+	print("   Denoiser:                   %s" % (("ON (str: %.1f, range: %d)" % [LM_DENOISER_STRENGTH, LM_DENOISER_RANGE]) if LM_USE_DENOISER else "OFF (Diagnostic)"))
 	print("   Interior Mode:              ENABLED (No sky light leaks)")
 	print("   Environment Mode:           DISABLED")
 	print("   Light Probes:               SUBDIV %d (Lights slide_door & Player)" % int(LM_PROBE_SUBDIV))
