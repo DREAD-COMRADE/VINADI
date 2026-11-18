@@ -79,7 +79,32 @@ static func execute_setup(scene_root: Node) -> void:
 
 		print("  [+] Setup %d lights under 'Light' with #e8a94f amber color & BAKE_STATIC" % light_count)
 
-	# ── 2. CONFIGURE EMISSIVE FIXTURES TO MATCH #e8a94f (CRANKED UP) ─────────
+	# ── 2. UNWRAP UV2 ON ALL EMISSIVE MESHES (CRITICAL FOR LIGHTMAPGI TO BAKE EMISSION)
+	var unwrapped_emissive := 0
+	var processed_meshes := {}
+	for group_name in ["cieling_prop", "light_2", "cieling_prop_2"]:
+		var grp := scene_root.find_child(group_name, true, false)
+		if grp:
+			for c in grp.get_children():
+				if c is MeshInstance3D:
+					var mi := c as MeshInstance3D
+					if mi.mesh and mi.mesh is ArrayMesh and not processed_meshes.has(mi.mesh):
+						processed_meshes[mi.mesh] = true
+						var am := mi.mesh as ArrayMesh
+						var has_uv2 := false
+						if am.get_surface_count() > 0:
+							var arr := am.surface_get_arrays(0)
+							if arr[Mesh.ARRAY_TEX_UV2] != null and arr[Mesh.ARRAY_TEX_UV2].size() > 0:
+								has_uv2 = true
+						if not has_uv2:
+							var err := am.lightmap_unwrap(Transform3D.IDENTITY, 0.05)
+							if err == OK:
+								unwrapped_emissive += 1
+								print("  [+] Generated lightmap UV2 for emissive mesh: '%s'" % am.resource_name)
+							else:
+								push_warning("Failed to unwrap emissive mesh %s: Error %d" % [am.resource_name, err])
+
+	# ── 3. CONFIGURE EMISSIVE FIXTURES TO MATCH #e8a94f (CRANKED UP) ─────────
 	var cp_group := scene_root.find_child("cieling_prop", true, false)
 	var cp_count := 0
 	if cp_group:
@@ -133,7 +158,7 @@ static func execute_setup(scene_root: Node) -> void:
 		if cp2_count > 0:
 			print("  [+] Updated %d ceiling_prop_2 fixtures to #e8a94f (energy 20.0, STATIC)" % cp2_count)
 
-	# ── 3. OPTIMIZE LIGHTMAPGI SETTINGS FOR AMBER BAKE ───────────────────────
+	# ── 4. OPTIMIZE LIGHTMAPGI SETTINGS FOR AMBER BAKE ───────────────────────
 	var lmgi: LightmapGI = scene_root.find_child("LightmapGI", true, false) as LightmapGI
 	if lmgi:
 		lmgi.quality = LightmapGI.BAKE_QUALITY_HIGH
