@@ -206,12 +206,17 @@ func _perform_shader_warmup() -> void:
 	var quad_mesh := QuadMesh.new()
 	quad_mesh.size = Vector2(0.2, 0.2)
 
+	# Include LightmapGI in warmup container so lightmapped shader pipelines are compiled
+	var warmup_lmgi := LightmapGI.new()
+	warmup_container.add_child(warmup_lmgi)
+
 	var count: int = 0
 	for mat in unique_materials.keys():
 		if mat is Material:
 			var mi := MeshInstance3D.new()
 			mi.mesh = quad_mesh
 			mi.material_override = mat
+			mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 			var col := count % 10
 			var row := int(count / 10.0)
 			mi.position = Vector3((col - 5) * 0.25, (row - 3) * 0.25, 0.0)

@@ -18,6 +18,7 @@ var is_paused: bool = false
 
 # References
 var _hud: VINADI_UI = null
+var _cached_player: CharacterBody3D = null
 var _interact_prompt: Label
 var _win_screen: Control
 var _game_over_screen: Control
@@ -96,20 +97,23 @@ func _setup_hud() -> void:
 		_sync_boost_hud()
 
 
+func _get_player() -> CharacterBody3D:
+	if not is_instance_valid(_cached_player):
+		_cached_player = get_tree().get_first_node_in_group(&"player") as CharacterBody3D
+	return _cached_player
+
+
 ## Keep the HUD integrity readout tied to the player's actual gas-mask durability.
-## The old passive drain was independent of gas damage, so the HUD could disagree
-## with the player's real durability.
+## Uses cached player reference to eliminate per-frame Array allocations and tree queries.
 func _sync_gas_mask_hud() -> void:
 	if not is_instance_valid(_hud):
 		return
 
-	var players := get_tree().get_nodes_in_group("player")
-	if players.is_empty():
+	var player := _get_player()
+	if not player:
 		return
 
-	var player: Node = players[0]
 	var durability: float = -1.0
-
 	if player.has_method("get_gas_mask_durability"):
 		durability = float(player.call("get_gas_mask_durability"))
 	elif "gas_mask_durability" in player:
@@ -123,11 +127,10 @@ func _sync_boost_hud() -> void:
 	if not is_instance_valid(_hud):
 		return
 
-	var players := get_tree().get_nodes_in_group("player")
-	if players.is_empty():
+	var player := _get_player()
+	if not player:
 		return
 
-	var player: Node = players[0]
 	var energy: float = float(player.call("get_boost_energy")) if player.has_method("get_boost_energy") else 100.0
 	var max_energy: float = float(player.call("get_boost_max_energy")) if player.has_method("get_boost_max_energy") else 100.0
 	var is_active: bool = bool(player.call("is_boost_active")) if player.has_method("is_boost_active") else false

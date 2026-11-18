@@ -204,6 +204,14 @@ func _setup_system() -> void:
 		if Engine.is_editor_hint():
 			_hazard_area.owner = self
 
+	# Event-driven collision tracking replaces per-frame polling
+	if not _hazard_area.body_entered.is_connected(_on_hazard_body_entered):
+		_hazard_area.body_entered.connect(_on_hazard_body_entered)
+	if not _hazard_area.body_exited.is_connected(_on_hazard_body_exited):
+		_hazard_area.body_exited.connect(_on_hazard_body_exited)
+
+	set_physics_process(false)
+
 	# 3. Setup HazardShape (CollisionShape3D)
 	_hazard_shape = _hazard_area.get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if not _hazard_shape:
@@ -359,34 +367,41 @@ func _apply_parameters() -> void:
 	_update_hazard_shape()
 
 
+func _on_hazard_body_entered(body: Node3D) -> void:
+	if _is_player(body):
+		_inside_players[body] = true
+		player_entered_gas.emit(body)
+		if damage_enabled and emitting and not Engine.is_editor_hint():
+			set_physics_process(true)
+
+
+func _on_hazard_body_exited(body: Node3D) -> void:
+	if _inside_players.has(body):
+		_inside_players.erase(body)
+		if is_instance_valid(body):
+			player_exited_gas.emit(body)
+		if _inside_players.is_empty():
+			set_physics_process(false)
+
+
 func _physics_process(delta: float) -> void:
-	if Engine.is_editor_hint():
-		return
-	if not damage_enabled or not emitting:
-		return
-	if not _hazard_area:
+	if Engine.is_editor_hint() or not damage_enabled or not emitting:
+		set_physics_process(false)
 		return
 
-	# Poll overlapping bodies
-	var current_players: Dictionary = {}
-	for body in _hazard_area.get_overlapping_bodies():
-		if _is_player(body):
-			current_players[body] = true
-			if not _inside_players.has(body):
-				_inside_players[body] = true
-				player_entered_gas.emit(body)
+	if _inside_players.is_empty():
+		set_physics_process(false)
+		return
 
-	# Clean up players that exited
-	for old_p in _inside_players.keys():
-		if not current_players.has(old_p):
-			_inside_players.erase(old_p)
-			if is_instance_valid(old_p):
-				player_exited_gas.emit(old_p)
-
-	# Apply continuous exposure damage
+	# Apply continuous exposure damage to players currently inside
 	for p in _inside_players.keys():
-		if is_instance_valid(p):
-			_apply_gas_damage(p, delta)
+		if not is_instance_valid(p):
+			_inside_players.erase(p)
+			continue
+		_apply_gas_damage(p, delta)
+
+	if _inside_players.is_empty():
+		set_physics_process(false)
 
 
 func _apply_gas_damage(player: Node, delta: float) -> void:
