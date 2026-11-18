@@ -1,13 +1,12 @@
 ## ===========================================================================
-## VINADI — Pure Emissive Lightmap Setup (#e8a94f Amber)
-## Configures scene for 100% emissive-only lightmap baking:
-##   - ZERO Light3D nodes (clears all lights under 'Light' per user directive)
-##   - Cranked emissive multipliers on all fixtures:
-##       * cieling_prop: 30.0 (Surface 0, #e8a94f) -> reaches 8m down to floor
-##       * light_2:      28.0 (Surface 1, #e8a94f) -> floods corridors
-##       * cieling_prop_2: 30.0 (Surface 0, #e8a94f)
-##   - Automatic UV2 unwrap on all fixture meshes (required for emission_on_uv2)
-##   - LightmapGI: 3 bounces, 1.2 bounce indirect energy, denoiser 0.8
+## VINADI — Balanced Emissive Lightmap Setup (#e8a94f Amber)
+## Dialed-in atmospheric sci-fi lighting (eliminates overexposure/blowout):
+##   - ZERO Light3D nodes (100% emissive mesh baking)
+##   - Balanced emission multipliers (dialed down from 28-30 blowout):
+##       * cieling_prop:   10.0 (Surface 0, #e8a94f) -> soft amber ceiling wash
+##       * light_2:         9.0 (Surface 1, #e8a94f) -> clean corridor illumination
+##       * cieling_prop_2: 10.0 (Surface 0, #e8a94f)
+##   - LightmapGI: 2 bounces, 0.75 bounce indirect energy, denoiser 0.6
 ## ===========================================================================
 @tool
 extends EditorScript
@@ -24,10 +23,10 @@ func _run() -> void:
 static func execute_setup(scene_root: Node) -> void:
 	print("")
 	print("======================================================================")
-	print("   VINADI — Pure Emissive Lighting Setup (No Lights, Cranked #e8a94f)")
+	print("   VINADI — Balanced Emissive Lighting (Atmospheric #e8a94f)")
 	print("======================================================================")
 
-	# ── 1. REMOVE ALL LIGHT3D NODES (USER NOTE: NO LIGHT NEEDED) ──────────────
+	# ── 1. REMOVE ALL LIGHT3D NODES ──────────────────────────────────────────
 	var light_parent := scene_root.find_child("Light", true, false)
 	var removed_lights := 0
 	if light_parent:
@@ -37,7 +36,6 @@ static func execute_setup(scene_root: Node) -> void:
 			removed_lights += 1
 		print("  [x] Removed all %d lights under 'Light' (pure emissive mode)" % removed_lights)
 
-	# Also check for any loose lights under root
 	for child in scene_root.get_children():
 		if child is Light3D:
 			scene_root.remove_child(child)
@@ -69,8 +67,8 @@ static func execute_setup(scene_root: Node) -> void:
 							else:
 								push_warning("Failed to unwrap emissive mesh %s: Error %d" % [am.resource_name, err])
 
-	# ── 3. CRANK UP EMISSIVE FIXTURE VALUES (#e8a94f AMBER) ───────────────────
-	# Ceiling fixtures: high 8m ceilings require 30.0 energy to reach the floor
+	# ── 3. CALIBRATED EMISSIVE FIXTURE VALUES (#e8a94f AMBER) ─────────────────
+	# Ceiling fixtures: 10.0 (dialed down from 30.0 blowout to atmospheric wash)
 	var cp_group := scene_root.find_child("cieling_prop", true, false)
 	var cp_count := 0
 	if cp_group:
@@ -84,11 +82,11 @@ static func execute_setup(scene_root: Node) -> void:
 				if mat is StandardMaterial3D:
 					mat.emission_enabled = true
 					mat.emission = AMBER_COLOR
-					mat.emission_energy_multiplier = 30.0 # Cranked for 8m ceilings
+					mat.emission_energy_multiplier = 10.0 # Calibrated sweet spot
 					cp_count += 1
-		print("  [+] cieling_prop: %d fixtures set to #e8a94f (energy 30.0, STATIC)" % cp_count)
+		print("  [+] cieling_prop: %d fixtures set to #e8a94f (energy 10.0, STATIC)" % cp_count)
 
-	# Wall / pillar corridor lamps: 28.0 energy to flood corridors with warm bounce
+	# Wall / pillar corridor lamps: 9.0 (dialed down from 28.0 to eliminate wall blowout)
 	var l2_group := scene_root.find_child("light_2", true, false)
 	var l2_count := 0
 	if l2_group:
@@ -102,9 +100,9 @@ static func execute_setup(scene_root: Node) -> void:
 				if mat is StandardMaterial3D:
 					mat.emission_enabled = true
 					mat.emission = AMBER_COLOR
-					mat.emission_energy_multiplier = 28.0 # Cranked for wide corridor bounce
+					mat.emission_energy_multiplier = 9.0 # Calibrated sweet spot
 					l2_count += 1
-		print("  [+] light_2: %d fixtures set to #e8a94f (energy 28.0, STATIC)" % l2_count)
+		print("  [+] light_2: %d fixtures set to #e8a94f (energy 9.0, STATIC)" % l2_count)
 
 	var cp2_group := scene_root.find_child("cieling_prop_2", true, false)
 	var cp2_count := 0
@@ -119,12 +117,12 @@ static func execute_setup(scene_root: Node) -> void:
 				if mat is StandardMaterial3D:
 					mat.emission_enabled = true
 					mat.emission = AMBER_COLOR
-					mat.emission_energy_multiplier = 30.0
+					mat.emission_energy_multiplier = 10.0
 					cp2_count += 1
 		if cp2_count > 0:
-			print("  [+] cieling_prop_2: %d fixtures set to #e8a94f (energy 30.0, STATIC)" % cp2_count)
+			print("  [+] cieling_prop_2: %d fixtures set to #e8a94f (energy 10.0, STATIC)" % cp2_count)
 
-	# ── 4. LIGHTMAPGI FOR PURE EMISSIVE BOUNCE BAKING ────────────────────────
+	# ── 4. LIGHTMAPGI FOR BALANCED ATMOSPHERIC BOUNCE ────────────────────────
 	var lmgi: LightmapGI = scene_root.find_child("LightmapGI", true, false) as LightmapGI
 	if not lmgi:
 		lmgi = LightmapGI.new()
@@ -133,27 +131,27 @@ static func execute_setup(scene_root: Node) -> void:
 		lmgi.owner = scene_root
 
 	lmgi.quality = LightmapGI.BAKE_QUALITY_HIGH
-	lmgi.bounces = 3                     # 3 bounces ensures light spreads into all dark areas
-	lmgi.bounce_indirect_energy = 1.2    # Boosted to 1.2 so emissive bounce fully lights the map
-	lmgi.use_denoiser = true             # Denoiser ON to smooth ray sampling
-	lmgi.denoiser_strength = 0.8         # Strong denoiser to keep walls clean and smooth
+	lmgi.bounces = 2                     # 2 bounces: clean, contained bounce without runaway buildup
+	lmgi.bounce_indirect_energy = 0.75   # Dialed down from 1.2 to eliminate blowout
+	lmgi.use_denoiser = true
+	lmgi.denoiser_strength = 0.6         # Balanced denoiser for smooth walls
 	lmgi.denoiser_range = 10
-	lmgi.directional = false             # Directional OFF for clean GLES3 / Web compatibility
+	lmgi.directional = false             # Safe GLES3 / Web compatibility
 	lmgi.texel_scale = 1.0
-	lmgi.use_texture_for_bounces = true  # Essential for sampling emissive textures during bounces
+	lmgi.use_texture_for_bounces = true
 	lmgi.interior = true
 	lmgi.environment_mode = LightmapGI.ENVIRONMENT_MODE_DISABLED
 	lmgi.generate_probes_subdiv = LightmapGI.GENERATE_PROBES_SUBDIV_8
 	lmgi.bias = 0.0005
 	lmgi.max_texture_size = 4096
-	print("  [+] LightmapGI: High Quality, Bounces=3, Indirect=1.2, Denoiser=0.8, Directional=OFF")
+	print("  [+] LightmapGI: High Quality, Bounces=2, Indirect=0.75, Denoiser=0.6, Directional=OFF")
 
 	print("----------------------------------------------------------------------")
-	print(">> SETUP COMPLETE (Pure Emissive Mode):")
+	print(">> SETUP COMPLETE (Balanced Atmospheric Mode):")
 	print("   - 0 Light nodes (pure mesh emission)")
-	print("   - cieling_prop: energy 30.0 (#e8a94f)")
-	print("   - light_2:      energy 28.0 (#e8a94f)")
-	print("   - LightmapGI: 3 bounces, 1.2 indirect energy, denoiser 0.8")
+	print("   - cieling_prop: energy 10.0 (#e8a94f)")
+	print("   - light_2:      energy 9.0 (#e8a94f)")
+	print("   - LightmapGI: 2 bounces, 0.75 indirect energy, denoiser 0.6")
 	print("======================================================================")
 	print("NEXT STEPS:")
 	print("   1. Press Ctrl+S to save world.scn.")
