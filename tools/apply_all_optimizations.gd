@@ -1,25 +1,26 @@
 ## ===========================================================================
 ## VINADI — Master Optimization Runner (Compatibility Renderer)
-## Executes Priority 2 (Occlusion Culling), Priority 3 (MultiMesh Conversion),
-## Priority 7 (LOD Visibility Ranges), and LightmapGI Configuration in one step.
+## Executes Priority 3 (MultiMesh Conversion), Priority 7 (LOD Visibility
+## Ranges), and LightmapGI Configuration in one step.
+## NOTE: Occlusion culling is intentionally excluded — it conflicts with the
+##       Compatibility renderer's rasterisation pipeline on this level geometry.
 ##
 ## Usage in Godot Editor:
 ##   1. Open res://world/world.scn in the 3D editor.
-##   2. Script Editor -> Open -> tools/apply_all_optimizations.gd -> File -> Run (Ctrl+Shift+X).
+##   2. Script Editor -> Open -> tools/apply_all_optimizations.gd -> File -> Run.
 ##   3. Press Ctrl+S to save the scene.
 ## ===========================================================================
 @tool
 extends EditorScript
 
 const MultiMeshConverter = preload("res://tools/convert_to_multimesh.gd")
-const OccluderGen = preload("res://tools/generate_occluders.gd")
 
 func _run() -> void:
 	var scene_root := get_scene()
 	if not scene_root:
 		push_error("[MasterOpt] ERROR: No scene is currently open in the editor. Open world.scn first.")
 		return
-	
+
 	execute_all(scene_root)
 
 static func execute_all(scene_root: Node) -> void:
@@ -28,21 +29,26 @@ static func execute_all(scene_root: Node) -> void:
 	print("   VINADI — Applying All Performance Optimizations")
 	print("======================================================================")
 
+	# 0. Remove any previously generated Occluders container
+	var old_occ := scene_root.find_child("Occluders", false, false)
+	if old_occ:
+		scene_root.remove_child(old_occ)
+		old_occ.queue_free()
+		print("  [x] Removed stale Occluders node from scene.")
+
 	# 1. MultiMesh Conversion (Priority 3)
 	print("\n>> STEP 1: MultiMesh Batching Conversion...")
 	var mm_result = MultiMeshConverter.execute_conversion(scene_root)
 
-	# 2. Occlusion Culling (Priority 2)
-	print("\n>> STEP 2: Occlusion Culling Generation...")
-	var occ_result = OccluderGen.execute_generation(scene_root)
-
-	# 3. Small Prop Visibility Range LOD (Priority 7)
-	print("\n>> STEP 3: Setting Visibility Ranges on Small Props...")
+	# 2. Small Prop Visibility Range LOD (Priority 7)
+	# NOTE: VISIBILITY_RANGE_FADE_DISABLED is used — Compatibility does NOT
+	# support VISIBILITY_RANGE_FADE_SELF (requires Forward+).
+	print("\n>> STEP 2: Setting Visibility Ranges on Small Props...")
 	var lod_count := _apply_prop_lod(scene_root)
-	print("  [+] Applied 25m distance culling fade to %d small prop meshes." % lod_count)
+	print("  [+] Applied 25m hard-cull to %d small prop meshes (no fade — Compatibility)." % lod_count)
 
-	# 4. LightmapGI Best-Practice Configuration
-	print("\n>> STEP 4: Configuring LightmapGI for High-Density / Clean Bake...")
+	# 3. LightmapGI Best-Practice Configuration
+	print("\n>> STEP 3: Configuring LightmapGI for High-Density / Clean Bake...")
 	_configure_lightmap(scene_root)
 
 	print("")
@@ -50,9 +56,8 @@ static func execute_all(scene_root: Node) -> void:
 	print("   ALL OPTIMIZATIONS APPLIED SUCCESSFULLY!")
 	print("======================================================================")
 	print("   1. Draw calls reduced by %d from MultiMesh batching" % mm_result.saved)
-	print("   2. %d Occluders placed to cull unseen corridor geometry" % occ_result.total)
-	print("   3. %d small props culled at distance (>25m)" % lod_count)
-	print("   4. LightmapGI configured: Directional OFF, Ultra Quality, 2.0 Texel Scale")
+	print("   2. %d small props hard-culled at distance (>25m)" % lod_count)
+	print("   3. LightmapGI configured: Directional OFF, Ultra Quality, 2.0 Texel Scale")
 	print("----------------------------------------------------------------------")
 	print("NEXT STEPS:")
 	print("   1. Press Ctrl+S to save world.scn.")
@@ -74,11 +79,13 @@ static func _apply_prop_lod(scene_root: Node) -> int:
 		if node is GeometryInstance3D:
 			var gi := node as GeometryInstance3D
 			gi.visibility_range_end = 25.0
-			gi.visibility_range_end_margin = 3.0
-			gi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			gi.visibility_range_end_margin = 0.0
+			# FADE_DISABLED: hard pop-in. FADE_SELF requires Forward+ and throws
+			# a "Node Configuration Warning" in Compatibility mode.
+			gi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 			count += 1
-	
-	# Also apply to facility_props and console5 children if any
+
+	# Also apply to facility_props, console5, pipe_valve children
 	for group_name in ["facility_props", "console5", "pipe_valve"]:
 		var group := scene_root.find_child(group_name, true, false)
 		if group:
@@ -86,8 +93,8 @@ static func _apply_prop_lod(scene_root: Node) -> int:
 				if c is GeometryInstance3D:
 					var gi := c as GeometryInstance3D
 					gi.visibility_range_end = 28.0
-					gi.visibility_range_end_margin = 3.0
-					gi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+					gi.visibility_range_end_margin = 0.0
+					gi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 					count += 1
 	return count
 
