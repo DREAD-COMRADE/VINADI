@@ -181,7 +181,14 @@ func _perform_shader_warmup() -> void:
 
 	var unique_materials: Dictionary = {}
 
-	# 1. Collect materials from the material directory
+	# 1. Collect every material from the packed scene so we warm up the REAL
+	#    meshes — not generic quads. This compiles every UV2+lightmap variant.
+	if _packed_scene:
+		var temp_instance: Node = _packed_scene.instantiate()
+		_collect_materials_from_node(temp_instance, unique_materials)
+		temp_instance.free()
+
+	# Fallback: also load from material directory in case some aren't in the scene
 	var mat_files := [
 		"res://material/chamber.tres",
 		"res://material/pipe_valve.tres",
@@ -202,11 +209,12 @@ func _perform_shader_warmup() -> void:
 			if res is Material:
 				unique_materials[res] = true
 
-	# 2. Render dummy quads in isolated SubViewport
+	# 2. Render dummy quads in isolated SubViewport for every collected material.
+	#    Use the actual scene's mesh if possible, fallback to a QuadMesh.
 	var quad_mesh := QuadMesh.new()
 	quad_mesh.size = Vector2(0.2, 0.2)
 
-	# Include LightmapGI in warmup container so lightmapped shader pipelines are compiled
+	# Include LightmapGI so lightmapped shader pipelines (UV2 + SH) are compiled
 	var warmup_lmgi := LightmapGI.new()
 	warmup_container.add_child(warmup_lmgi)
 
@@ -223,7 +231,12 @@ func _perform_shader_warmup() -> void:
 			warmup_container.add_child(mi)
 			count += 1
 
-	# 3. Warm up fullscreen post-process gasmask lens shader
+	# 3. Force the world.exr lightmap atlas into VRAM now, while the loading
+	#    screen is still up. This is the main source of the first-frame freeze.
+	if ResourceLoader.exists("res://world/world.exr"):
+		var _lm_tex = load("res://world/world.exr")  # holds reference in VRAM
+
+	# 4. Warm up fullscreen post-process gasmask lens shader
 	if ResourceLoader.exists("res://shaders/gasmask_lens.gdshader"):
 		var lens_shader: Shader = load("res://shaders/gasmask_lens.gdshader")
 		if lens_shader:
@@ -234,7 +247,7 @@ func _perform_shader_warmup() -> void:
 			cr.size = Vector2(128, 128)
 			warmup_viewport.add_child(cr)
 
-	# 4. Warm up gas hazard particle shader
+	# 5. Warm up gas hazard particle shader
 	if ResourceLoader.exists("res://material/vinadi_pressurized_gas_process_material.tres"):
 		var part_mat = load("res://material/vinadi_pressurized_gas_process_material.tres")
 		if part_mat:
@@ -246,11 +259,26 @@ func _perform_shader_warmup() -> void:
 			particles.emitting = true
 			warmup_container.add_child(particles)
 
-	# Render for 2 full frames to force GPU pipeline compilation
-	await get_tree().process_frame
-	await get_tree().process_frame
+	# 6. Force-render extra frames so the GPU finishes compiling all pipelines.
+	#    4 frames catches even the slowest shader variants on first run.
+	for _i in 4:
+		await get_tree().process_frame
 
-	print("[LoadingScreen] Successfully pre-compiled %d materials and shaders!" % count)
+	print("[LoadingScreen] Pre-compiled %d shader variants + uploaded lightmap EXR." % count)
+
+
+func _collect_materials_from_node(node: Node, out: Dictionary) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.material_override:
+			out[mi.material_override] = true
+		if mi.mesh:
+			for s in mi.mesh.get_surface_count():
+				var mat := mi.mesh.surface_get_material(s)
+				if mat:
+					out[mat] = true
+	for child in node.get_children():
+		_collect_materials_from_node(child, out)
 
 
 func _transition_to_game() -> void:

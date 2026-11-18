@@ -48,30 +48,14 @@ func _create_entry_fade_curtain() -> void:
 	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(curtain)
 
-	# Disable culling for 1 pass so every mesh renders once and compiles shaders & textures
-	var geoms: Dictionary = {}
-	_collect_geoms(get_tree().current_scene, geoms)
-	for g in geoms:
-		g.extra_cull_margin = 16384.0
-	for i in 4:
-		await get_tree().process_frame
-	for g in geoms:
-		if is_instance_valid(g):
-			g.extra_cull_margin = geoms[g]
+	# 2-frame hold as a final safety net while the scene tree finishes
+	# setting up. The heavy shader/lightmap warmup runs in loading_screen.gd.
+	await get_tree().process_frame
 	await get_tree().process_frame
 
 	var tw := create_tween()
 	tw.tween_property(curtain, "color:a", 0.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(curtain.queue_free)
-
-
-func _collect_geoms(n: Node, out: Dictionary) -> void:
-	if not n:
-		return
-	for c in n.get_children():
-		if c is GeometryInstance3D:
-			out[c] = c.extra_cull_margin  # remember original value
-		_collect_geoms(c, out)
 
 
 func _setup_music() -> void:
