@@ -4,7 +4,7 @@
 ##   - Spaced SpotLight3D nodes along the corridors (isolated intervals, <4 lights touch any mesh)
 ##   - Exact requested amber hue: #e8a94f across all lights & emissive fixtures
 ##   - All lights set to BAKE_STATIC (zero runtime draw call or shader cost)
-##   - LightmapGI configured with 3 bounces, 0.8 bounce indirect, directional=true
+##   - LightmapGI configured with 3 bounces, 1.0 bounce indirect, directional=true
 ## ===========================================================================
 @tool
 extends EditorScript
@@ -53,7 +53,7 @@ static func execute_setup(scene_root: Node) -> void:
 					var l := dupe as Light3D
 					l.light_color = AMBER_COLOR
 					l.light_bake_mode = Light3D.BAKE_STATIC
-					l.light_indirect_energy = 0.8
+					l.light_indirect_energy = 1.0
 
 					# Spaced attenuation so no more than 3-4 lights ever touch the same mesh
 					if l is SpotLight3D:
@@ -79,7 +79,7 @@ static func execute_setup(scene_root: Node) -> void:
 
 		print("  [+] Setup %d lights under 'Light' with #e8a94f amber color & BAKE_STATIC" % light_count)
 
-	# ── 2. CONFIGURE EMISSIVE FIXTURES TO MATCH #e8a94f ───────────────────────
+	# ── 2. CONFIGURE EMISSIVE FIXTURES TO MATCH #e8a94f (CRANKED UP) ─────────
 	var cp_group := scene_root.find_child("cieling_prop", true, false)
 	var cp_count := 0
 	if cp_group:
@@ -93,9 +93,9 @@ static func execute_setup(scene_root: Node) -> void:
 				if mat is StandardMaterial3D:
 					mat.emission_enabled = true
 					mat.emission = AMBER_COLOR
-					mat.emission_energy_multiplier = 8.0
+					mat.emission_energy_multiplier = 20.0 # Cranked up so ceiling light reaches floor
 					cp_count += 1
-		print("  [+] Updated %d ceiling fixtures to #e8a94f (energy 8.0, STATIC)" % cp_count)
+		print("  [+] Updated %d ceiling fixtures to #e8a94f (energy 20.0, STATIC)" % cp_count)
 
 	var l2_group := scene_root.find_child("light_2", true, false)
 	var l2_count := 0
@@ -110,19 +110,38 @@ static func execute_setup(scene_root: Node) -> void:
 				if mat is StandardMaterial3D:
 					mat.emission_enabled = true
 					mat.emission = AMBER_COLOR
-					mat.emission_energy_multiplier = 8.0
+					mat.emission_energy_multiplier = 24.0 # Cranked up for intense warm amber glow
 					l2_count += 1
-		print("  [+] Updated %d corridor fixtures to #e8a94f (energy 8.0, STATIC)" % l2_count)
+		print("  [+] Updated %d corridor fixtures to #e8a94f (energy 24.0, STATIC)" % l2_count)
+
+	# Check for cieling_prop_2 if any exist
+	var cp2_group := scene_root.find_child("cieling_prop_2", true, false)
+	var cp2_count := 0
+	if cp2_group:
+		for c in cp2_group.get_children():
+			if c is MeshInstance3D:
+				var mi := c as MeshInstance3D
+				mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+				var mat := mi.get_surface_override_material(0)
+				if not mat and mi.mesh and mi.mesh.get_surface_count() > 0:
+					mat = mi.mesh.surface_get_material(0)
+				if mat is StandardMaterial3D:
+					mat.emission_enabled = true
+					mat.emission = AMBER_COLOR
+					mat.emission_energy_multiplier = 20.0
+					cp2_count += 1
+		if cp2_count > 0:
+			print("  [+] Updated %d ceiling_prop_2 fixtures to #e8a94f (energy 20.0, STATIC)" % cp2_count)
 
 	# ── 3. OPTIMIZE LIGHTMAPGI SETTINGS FOR AMBER BAKE ───────────────────────
 	var lmgi: LightmapGI = scene_root.find_child("LightmapGI", true, false) as LightmapGI
 	if lmgi:
 		lmgi.quality = LightmapGI.BAKE_QUALITY_HIGH
 		lmgi.bounces = 3
-		lmgi.bounce_indirect_energy = 0.8
+		lmgi.bounce_indirect_energy = 1.0 # Full 100% bounce power (not throttled!)
 		lmgi.directional = true
 		lmgi.texel_scale = 1.0
-		lmgi.use_texture_for_bounces = true
+		lmgi.use_texture_for_bounces = true # Gathers emission from textures during bounces
 		lmgi.interior = true
 		lmgi.environment_mode = LightmapGI.ENVIRONMENT_MODE_DISABLED
 		lmgi.generate_probes_subdiv = LightmapGI.GENERATE_PROBES_SUBDIV_8
@@ -131,7 +150,7 @@ static func execute_setup(scene_root: Node) -> void:
 		lmgi.denoiser_range = 10
 		lmgi.bias = 0.0005
 		lmgi.max_texture_size = 4096
-		print("  [+] Configured LightmapGI: 3 bounces, 0.8 bounce indirect, directional=true, High quality")
+		print("  [+] Configured LightmapGI: 3 bounces, 1.0 bounce indirect, directional=true, High quality")
 
 	t_inst.queue_free()
 
