@@ -48,8 +48,16 @@ func _create_entry_fade_curtain() -> void:
 	curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(curtain)
 
-	# Allow the GPU to compile shaders and upload textures over the first 2 frames
-	await get_tree().process_frame
+	# Disable culling for 1 pass so every mesh renders once and compiles shaders & textures
+	var geoms: Dictionary = {}
+	_collect_geoms(get_tree().current_scene, geoms)
+	for g in geoms:
+		g.extra_cull_margin = 16384.0
+	for i in 4:
+		await get_tree().process_frame
+	for g in geoms:
+		if is_instance_valid(g):
+			g.extra_cull_margin = geoms[g]
 	await get_tree().process_frame
 
 	var tw := create_tween()
@@ -57,12 +65,23 @@ func _create_entry_fade_curtain() -> void:
 	tw.tween_callback(curtain.queue_free)
 
 
+func _collect_geoms(n: Node, out: Dictionary) -> void:
+	if not n:
+		return
+	for c in n.get_children():
+		if c is GeometryInstance3D:
+			out[c] = c.extra_cull_margin  # remember original value
+		_collect_geoms(c, out)
+
+
 func _setup_music() -> void:
 	var existing: AudioStreamPlayer = get_node_or_null("InGameMusicPlayer") as AudioStreamPlayer
 	if not existing and get_parent():
 		existing = get_parent().get_node_or_null("InGameMusicPlayer") as AudioStreamPlayer
 	if not existing:
-		var music_stream: AudioStream = load("res://assets/VINADI_theme.wav") as AudioStream
+		var music_stream: AudioStream = load("res://assets/VINADI_theme.ogg") as AudioStream
+		if not music_stream:
+			music_stream = load("res://assets/VINADI_theme.wav") as AudioStream
 		if music_stream:
 			_bg_music_player = AudioStreamPlayer.new()
 			_bg_music_player.name = "InGameMusicPlayer"

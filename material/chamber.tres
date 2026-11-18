@@ -1,0 +1,11 @@
+[gd_resource type="ORMMaterial3D" format=3 uid="uid://ccn0ftjubuxrl"]
+
+[ext_resource type="Texture2D" uid="uid://c5dh7y6vql8r0" path="res://Textures/chamber/Scifi Center Crate Border Grip Panel Metal_BaseColor.png" id="1_rkasx"]
+[ext_resource type="Texture2D" uid="uid://bbhjnuy46jdyq" path="res://Textures/chamber/Scifi Center Crate Border Grip Panel Metal_Normal.png" id="2_h2jud"]
+
+[resource]
+albedo_texture = ExtResource("1_rkasx")
+orm_texture = ExtResource("1_rkasx")
+normal_enabled = true
+normal_scale = -1.75
+normal_texture = ExtResource("2_h2jud")

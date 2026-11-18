@@ -27,7 +27,7 @@ class_name GameplaySetup
 ## Whether background music plays automatically in this level
 @export var play_music: bool = true
 ## Background music audio stream
-@export var background_music: AudioStream = preload("res://assets/VINADI_theme.wav")
+@export var background_music: AudioStream = preload("res://assets/VINADI_theme.ogg")
 ## Music volume in dB
 @export_range(-40.0, 10.0, 0.5) var music_volume_db: float = -4.0
 

@@ -6,14 +6,22 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lens"]
 shader = ExtResource("2_lens_shader")
-shader_parameter/lens_distortion = 0.14
-shader_parameter/chromatic_aberration = 0.015
-shader_parameter/vignette_intensity = 0.7
+shader_parameter/lens_distortion = 0.12
+shader_parameter/chromatic_aberration = 0.016
+shader_parameter/vignette_intensity = 0.40
 shader_parameter/vignette_roundness = 0.85
-shader_parameter/lens_tint = Color(0.88, 0.95, 0.98, 1)
-shader_parameter/glass_reflection_strength = 0.28
+shader_parameter/glass_reflection_strength = 0.18
+shader_parameter/scratch_intensity = 0.25
+shader_parameter/color_filter_weights = Color(1.06, 0.98, 0.76, 1)
+shader_parameter/filter_strength = 0.65
+shader_parameter/contrast = 1.06
+shader_parameter/saturation = 0.88
+shader_parameter/exposure_boost = 1.08
+shader_parameter/bloom_threshold = 0.78
+shader_parameter/bloom_intensity = 0.45
+shader_parameter/grain_intensity = 0.04
+shader_parameter/scanline_intensity = 0.02
 shader_parameter/condensation_breath = 0.0
-shader_parameter/scratch_intensity = 0.35
 
 [node name="GasmaskOverlay" type="CanvasLayer"]
 layer = 4

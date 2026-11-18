@@ -1,0 +1,11 @@
+[gd_resource type="ORMMaterial3D" format=3 uid="uid://b5kaoccm3lfuh"]
+
+[ext_resource type="Texture2D" uid="uid://btthcnckuto6o" path="res://Textures/pipe_valve/DefaultMaterial_Base_color.png" id="1_t7hg7"]
+[ext_resource type="Texture2D" uid="uid://640uu3mc7wny" path="res://Textures/pipe_valve/DefaultMaterial_Normal_OpenGL.png" id="2_tqidn"]
+[ext_resource type="Texture2D" uid="uid://qvg45wiv1i7g" path="res://Textures/pipe_valve/orm.png" id="3_vnatr"]
+
+[resource]
+albedo_texture = ExtResource("1_t7hg7")
+orm_texture = ExtResource("3_vnatr")
+normal_enabled = true
+normal_texture = ExtResource("2_tqidn")

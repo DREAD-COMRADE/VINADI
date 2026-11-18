@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://ui/touch_controls.tscn" id="9_4beyn"]
 [ext_resource type="Script" path="res://ui/touch_controls.gd" id="10_k5uep"]
 [ext_resource type="Script" path="res://ui/debug_panel.gd" id="11_e0jdl"]
-[ext_resource type="AudioStream" path="res://assets/VINADI_theme.wav" id="12_fwkuy"]
+[ext_resource type="AudioStream" path="res://assets/VINADI_theme.ogg" id="12_fwkuy"]
 
 [node name="GameplaySetup" type="Node3D" unique_id=361485910]
 script = ExtResource("1_xvt6q")

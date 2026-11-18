@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://0s7c2xaow56b"]
 
 [ext_resource type="Script" uid="uid://dg2j2toslqfxr" path="res://ui/main_menu.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://y5eactdiqbax" path="res://assets/UI/vindai_main_bg.jpeg" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://cho5iop2lsgjc" path="res://assets/UI/trial_2.png" id="2_rmr83"]
 [ext_resource type="FontFile" uid="uid://c3rwer21tqist" path="res://fonts/Rajdhani-SemiBold.ttf" id="4_font"]
-[ext_resource type="AudioStream" uid="uid://by7ciffllx0yc" path="res://assets/VINADI_theme.wav" id="5_music"]
+[ext_resource type="AudioStream" uid="uid://by7ciffllx0yc" path="res://assets/VINADI_theme.ogg" id="5_music"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
 content_margin_left = 20.0
@@ -83,7 +83,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_bg")
+texture = ExtResource("2_rmr83")
 expand_mode = 1
 stretch_mode = 6
 
@@ -179,7 +179,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.6)
 theme_override_fonts/font = ExtResource("4_font")
 theme_override_font_sizes/font_size = 14
-text = "எறுழுரு  studios prototype   V1"
+text = "எறுழுரு  studios"
 
 [node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=1921409992]
 unique_name_in_owner = true

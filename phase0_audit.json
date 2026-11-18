@@ -1,0 +1,2277 @@
+{
+	"environment": {
+		"adjustment_brightness": 1.0,
+		"adjustment_contrast": 1.0,
+		"adjustment_enabled": false,
+		"adjustment_saturation": 1.0,
+		"ambient_light_color": "(0.3666, 0.2472, 0.0639, 1.0)",
+		"ambient_light_energy": 0.259999990463257,
+		"ambient_light_source": 2,
+		"background_color": "(0.0, 0.0, 0.0, 1.0)",
+		"background_mode": 1,
+		"fog_density": 0.0044999998062849,
+		"fog_depth_begin": 10.0,
+		"fog_depth_end": 100.0,
+		"fog_enabled": true,
+		"fog_light_color": "(0.9098, 0.6627, 0.3098, 1.0)",
+		"fog_mode": 0,
+		"glow_bloom": 0.0,
+		"glow_enabled": false,
+		"glow_hdr_threshold": 1.0,
+		"glow_intensity": 0.300000011920929,
+		"reflected_light_source": 1,
+		"tonemap_exposure": 1.0900000333786,
+		"tonemap_mode": 4,
+		"tonemap_white": 1.0
+	},
+	"lights": [
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "2",
+			"parent": "Light",
+			"pos": [
+				34.0,
+				6.69927453994751,
+				21.7999992370605
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "1",
+			"parent": "Light",
+			"pos": [
+				34.0,
+				6.69927453994751,
+				17.7999992370605
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "3",
+			"parent": "Light",
+			"pos": [
+				29.0,
+				6.69927453994751,
+				21.7999992370605
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "4",
+			"parent": "Light",
+			"pos": [
+				29.0,
+				6.69927453994751,
+				17.7999992370605
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "12",
+			"parent": "Light",
+			"pos": [
+				29.0,
+				6.69927453994751,
+				7.06931304931641
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "13",
+			"parent": "Light",
+			"pos": [
+				35.0,
+				6.69927453994751,
+				7.06931304931641
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "14",
+			"parent": "Light",
+			"pos": [
+				39.0,
+				6.69927453994751,
+				11.0693130493164
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "20",
+			"parent": "Light",
+			"pos": [
+				39.0,
+				6.69927453994751,
+				6.06931304931641
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "21",
+			"parent": "Light",
+			"pos": [
+				39.0,
+				6.69927453994751,
+				1.06931304931641
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "22",
+			"parent": "Light",
+			"pos": [
+				43.0,
+				6.69927453994751,
+				-16.9306869506836
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "23",
+			"parent": "Light",
+			"pos": [
+				47.0,
+				6.69927453994751,
+				-16.9306869506836
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "24",
+			"parent": "Light",
+			"pos": [
+				53.5350914001465,
+				6.69927453994751,
+				-16.9306869506836
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "15",
+			"parent": "Light",
+			"pos": [
+				45.0,
+				6.69927453994751,
+				11.0693130493164
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "16",
+			"parent": "Light",
+			"pos": [
+				45.0,
+				6.69927453994751,
+				6.06931304931641
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "17",
+			"parent": "Light",
+			"pos": [
+				45.0,
+				6.69927453994751,
+				0.0693130493164063
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "18",
+			"parent": "Light",
+			"pos": [
+				45.0,
+				6.69927453994751,
+				-6.93068695068359
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "19",
+			"parent": "Light",
+			"pos": [
+				45.0,
+				6.69927453994751,
+				-11.9306869506836
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "25",
+			"parent": "Light",
+			"pos": [
+				51.0,
+				-1.35718083381653,
+				-11.9306869506836
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "26",
+			"parent": "Light",
+			"pos": [
+				51.0,
+				-1.35718083381653,
+				-4.93068695068359
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "27",
+			"parent": "Light",
+			"pos": [
+				56.0,
+				-1.35718083381653,
+				-11.9306869506836
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "28",
+			"parent": "Light",
+			"pos": [
+				56.0,
+				-1.35718083381653,
+				-4.93068695068359
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "29",
+			"parent": "Light",
+			"pos": [
+				64.0,
+				-1.35718083381653,
+				-11.9306869506836
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "30",
+			"parent": "Light",
+			"pos": [
+				64.0,
+				-1.35718083381653,
+				-4.93068695068359
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "31",
+			"parent": "Light",
+			"pos": [
+				70.0,
+				-1.35718083381653,
+				-11.9306869506836
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "32",
+			"parent": "Light",
+			"pos": [
+				70.0,
+				-1.35718083381653,
+				-4.93068695068359
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "33",
+			"parent": "Light",
+			"pos": [
+				74.0,
+				-1.35718083381653,
+				-11.9306869506836
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "34",
+			"parent": "Light",
+			"pos": [
+				74.0,
+				-1.35718083381653,
+				-4.93068695068359
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "35",
+			"parent": "Light",
+			"pos": [
+				74.0,
+				3.039381980896,
+				0.0693130493164063
+			],
+			"range": 13.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "36",
+			"parent": "Light",
+			"pos": [
+				74.0,
+				3.039381980896,
+				7.06931304931641
+			],
+			"range": 16.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "37",
+			"parent": "Light",
+			"pos": [
+				65.0,
+				3.039381980896,
+				0.0693130493164063
+			],
+			"range": 13.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "38",
+			"parent": "Light",
+			"pos": [
+				65.0,
+				3.039381980896,
+				7.06931304931641
+			],
+			"range": 15.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "39",
+			"parent": "Light",
+			"pos": [
+				59.0,
+				3.039381980896,
+				0.0693130493164063
+			],
+			"range": 13.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "40",
+			"parent": "Light",
+			"pos": [
+				59.0,
+				3.039381980896,
+				7.06931304931641
+			],
+			"range": 13.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "41",
+			"parent": "Light",
+			"pos": [
+				52.0,
+				3.039381980896,
+				0.0693130493164063
+			],
+			"range": 15.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "42",
+			"parent": "Light",
+			"pos": [
+				52.0,
+				3.039381980896,
+				7.06931304931641
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "43",
+			"parent": "Light",
+			"pos": [
+				57.0,
+				3.039381980896,
+				14.0693130493164
+			],
+			"range": 14.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "45",
+			"parent": "Light",
+			"pos": [
+				80.0,
+				6.86248779296875,
+				17.0693130493164
+			],
+			"range": 8.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "46",
+			"parent": "Light",
+			"pos": [
+				80.0,
+				6.86248779296875,
+				11.0693130493164
+			],
+			"range": 12.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "47",
+			"parent": "Light",
+			"pos": [
+				87.0,
+				6.86248779296875,
+				11.0693130493164
+			],
+			"range": 6.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.0937423706055,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "49",
+			"parent": "Light",
+			"pos": [
+				99.0,
+				6.86248779296875,
+				11.0693130493164
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.0937423706055,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "50",
+			"parent": "Light",
+			"pos": [
+				101.877304077148,
+				6.86248779296875,
+				7.48549365997314
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.0937423706055,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "51",
+			"parent": "Light",
+			"pos": [
+				108.877304077148,
+				6.86248779296875,
+				7.48549365997314
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.0937423706055,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "52",
+			"parent": "Light",
+			"pos": [
+				116.877304077148,
+				2.86248779296875,
+				2.48549365997314
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.0937423706055,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "53",
+			"parent": "Light",
+			"pos": [
+				120.877304077148,
+				2.86248779296875,
+				2.48549365997314
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.0937423706055,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "54",
+			"parent": "Light",
+			"pos": [
+				120.877304077148,
+				2.86248779296875,
+				-2.51450634002686
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.0937423706055,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "55",
+			"parent": "Light",
+			"pos": [
+				119.877304077148,
+				2.86248779296875,
+				-6.51450634002686
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.0937423706055,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "57",
+			"parent": "Light",
+			"pos": [
+				130.877304077148,
+				2.86248779296875,
+				-11.5145063400269
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.0937423706055,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "58",
+			"parent": "Light",
+			"pos": [
+				130.877304077148,
+				2.86248779296875,
+				-5.51450634002686
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.0937423706055,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "59",
+			"parent": "Light",
+			"pos": [
+				130.877304077148,
+				2.86248779296875,
+				-1.51450634002686
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.0937423706055,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "60",
+			"parent": "Light",
+			"pos": [
+				126.877304077148,
+				2.86248779296875,
+				-1.51450634002686
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.0937423706055,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "61",
+			"parent": "Light",
+			"pos": [
+				126.877304077148,
+				2.86248779296875,
+				-8.51450634002686
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.0937423706055,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "56",
+			"parent": "Light",
+			"pos": [
+				119.577301025391,
+				2.86248779296875,
+				-12.5145072937012
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": -0.280000001192093,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "48",
+			"parent": "Light",
+			"pos": [
+				87.0,
+				6.86248779296875,
+				18.0693130493164
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "44",
+			"parent": "Light",
+			"pos": [
+				57.0,
+				3.039381980896,
+				21.0693130493164
+			],
+			"range": 15.0,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "5",
+			"parent": "Light",
+			"pos": [
+				22.0,
+				6.69927453994751,
+				21.7999992370605
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "6",
+			"parent": "Light",
+			"pos": [
+				22.0,
+				6.69927453994751,
+				17.7999992370605
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "7",
+			"parent": "Light",
+			"pos": [
+				17.0,
+				6.69927453994751,
+				21.7999992370605
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "8",
+			"parent": "Light",
+			"pos": [
+				17.0,
+				6.69927453994751,
+				17.7999992370605
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "9",
+			"parent": "Light",
+			"pos": [
+				11.0,
+				6.69927453994751,
+				21.7999992370605
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "10",
+			"parent": "Light",
+			"pos": [
+				11.0,
+				6.69927453994751,
+				17.7999992370605
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"angle": 66.7900009155273,
+			"attenuation": 0.769999980926514,
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 16.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "11",
+			"parent": "Light",
+			"pos": [
+				5.0,
+				6.69927453994751,
+				21.7999992370605
+			],
+			"range": 9.78699970245361,
+			"shadow_enabled": false,
+			"type": "SpotLight3D"
+		},
+		{
+			"attenuation": 1.0,
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 7.53499984741211,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "OmniLight3D4",
+			"parent": "World",
+			"pos": [
+				9.1579647064209,
+				3.9332218170166,
+				2.78453159332275
+			],
+			"range": 9.0,
+			"shadow_enabled": false,
+			"type": "OmniLight3D"
+		},
+		{
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light8",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light9",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light10",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light11",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light12",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light13",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light14",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light15",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light16",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light17",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light18",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light19",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light20",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light21",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light22",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light23",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light27",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light28",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light29",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light30",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light31",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light32",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light33",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light34",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light35",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light36",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light37",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light38",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light39",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light24",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light25",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		},
+		{
+			"color": "(1.0, 1.0, 1.0, 1.0)",
+			"energy": 1.0,
+			"global_pos": [
+				0.0,
+				0.0,
+				0.0
+			],
+			"indirect_energy": 1.0,
+			"name": "AreaLight3D",
+			"parent": "Light26",
+			"pos": [
+				0.0,
+				0.0706610679626465,
+				0.00000095367431640625
+			],
+			"shadow_enabled": false,
+			"type": "AreaLight3D"
+		}
+	],
+	"lights_count": 94,
+	"materials": {
+		"res://material/Cast Concrete Wall.tres": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://material/Cast Concrete Wall.tres",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 279
+		},
+		"res://material/Flooring Concrete.tres": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://material/Flooring Concrete.tres",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 184
+		},
+		"res://material/cinderblock wall_v2A.tres": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://material/cinderblock wall_v2A.tres",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 71
+		},
+		"res://material/cinderblock wall_v2B.tres": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://material/cinderblock wall_v2B.tres",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 76
+		},
+		"res://material/red_pipe.tres": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://material/red_pipe.tres",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 11
+		},
+		"res://material/wall_pipe.tres": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://material/wall_pipe.tres",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 6
+		},
+		"res://material/yellow_pipe.tres": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://material/yellow_pipe.tres",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 11
+		},
+		"res://world/world.tscn::ORMMaterial3D_3ljsx": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://world/world.tscn::ORMMaterial3D_3ljsx",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 1
+		},
+		"res://world/world.tscn::ORMMaterial3D_a4gda": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://world/world.tscn::ORMMaterial3D_a4gda",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 1
+		},
+		"res://world/world.tscn::ORMMaterial3D_axs6s": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://world/world.tscn::ORMMaterial3D_axs6s",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 12
+		},
+		"res://world/world.tscn::ORMMaterial3D_d1fqf": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://world/world.tscn::ORMMaterial3D_d1fqf",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 12
+		},
+		"res://world/world.tscn::ORMMaterial3D_jc6sh": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://world/world.tscn::ORMMaterial3D_jc6sh",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 1
+		},
+		"res://world/world.tscn::ORMMaterial3D_mr18f": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://world/world.tscn::ORMMaterial3D_mr18f",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 61
+		},
+		"res://world/world.tscn::ORMMaterial3D_p2iis": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://world/world.tscn::ORMMaterial3D_p2iis",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 1
+		},
+		"res://world/world.tscn::ORMMaterial3D_rcgfu": {
+			"albedo_color": "(0.4662, 0.4662, 0.4662, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://world/world.tscn::ORMMaterial3D_rcgfu",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 1
+		},
+		"res://world/world.tscn::ORMMaterial3D_w3fnq": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://world/world.tscn::ORMMaterial3D_w3fnq",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 2
+		},
+		"res://world/world.tscn::ORMMaterial3D_yge7n": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "ORMMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://world/world.tscn::ORMMaterial3D_yge7n",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 12
+		},
+		"res://world/world.tscn::StandardMaterial3D_8hc44": {
+			"albedo_color": "(0.9098, 0.6627, 0.3098, 1.0)",
+			"class": "StandardMaterial3D",
+			"cull_mode": 0,
+			"emission": "(0.3666, 0.2472, 0.0639, 1.0)",
+			"emission_enabled": true,
+			"emission_energy_multiplier": 31.1499996185303,
+			"metallic": 0.0,
+			"path": "res://world/world.tscn::StandardMaterial3D_8hc44",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 33
+		},
+		"res://world/world.tscn::StandardMaterial3D_fmoqo": {
+			"albedo_color": "(0.538, 0.538, 0.538, 1.0)",
+			"class": "StandardMaterial3D",
+			"cull_mode": 2,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.0,
+			"path": "res://world/world.tscn::StandardMaterial3D_fmoqo",
+			"roughness": 0.552786409854889,
+			"shading_mode": 1,
+			"usage_count": 33
+		},
+		"res://world/world.tscn::StandardMaterial3D_nvosd": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "StandardMaterial3D",
+			"cull_mode": 2,
+			"emission": "(0.0, 0.0, 0.0, 1.0)",
+			"emission_enabled": false,
+			"emission_energy_multiplier": 1.0,
+			"metallic": 0.931818187236786,
+			"path": "res://world/world.tscn::StandardMaterial3D_nvosd",
+			"roughness": 0.8045454621315,
+			"shading_mode": 1,
+			"usage_count": 3
+		},
+		"res://world/world.tscn::StandardMaterial3D_t3xta": {
+			"albedo_color": "(1.0, 1.0, 1.0, 1.0)",
+			"class": "StandardMaterial3D",
+			"cull_mode": 0,
+			"emission": "(1.0, 1.0, 1.0, 1.0)",
+			"emission_enabled": true,
+			"emission_energy_multiplier": 16.0,
+			"metallic": 0.0,
+			"path": "res://world/world.tscn::StandardMaterial3D_t3xta",
+			"roughness": 1.0,
+			"shading_mode": 1,
+			"usage_count": 61
+		}
+	},
+	"materials_count": 21
+}
