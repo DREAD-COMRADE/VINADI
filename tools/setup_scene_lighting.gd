@@ -122,7 +122,7 @@ static func execute_setup(scene_root: Node) -> void:
 		if cp2_count > 0:
 			print("  [+] cieling_prop_2: %d fixtures set to #e8a94f (energy 10.0, STATIC)" % cp2_count)
 
-	# ── 4. LIGHTMAPGI FOR BALANCED ATMOSPHERIC BOUNCE ────────────────────────
+	# ── 4. LIGHTMAPGI CRANKED TO ULTRA QUALITY ───────────────────────────────
 	var lmgi: LightmapGI = scene_root.find_child("LightmapGI", true, false) as LightmapGI
 	if not lmgi:
 		lmgi = LightmapGI.new()
@@ -130,28 +130,32 @@ static func execute_setup(scene_root: Node) -> void:
 		scene_root.add_child(lmgi)
 		lmgi.owner = scene_root
 
-	lmgi.quality = LightmapGI.BAKE_QUALITY_HIGH
-	lmgi.bounces = 2                     # 2 bounces: clean, contained bounce without runaway buildup
-	lmgi.bounce_indirect_energy = 0.75   # Dialed down from 1.2 to eliminate blowout
+	lmgi.quality = LightmapGI.BAKE_QUALITY_ULTRA # Maximum sample density per texel
+	lmgi.bounces = 2                             # Clean 2-bounce GI
+	lmgi.bounce_indirect_energy = 0.75           # Balanced amber brightness
+	lmgi.supersampling = true                    # Sub-texel ray distribution for smooth gradients
+	lmgi.supersampling_factor = 2.0
+	lmgi.texel_scale = 1.5                       # 150% texel density (eliminates polygon tile seams)
 	lmgi.use_denoiser = true
-	lmgi.denoiser_strength = 0.6         # Balanced denoiser for smooth walls
+	lmgi.denoiser_strength = 0.4                 # Moderate denoiser preserves contact detail
 	lmgi.denoiser_range = 10
-	lmgi.directional = false             # Safe GLES3 / Web compatibility
-	lmgi.texel_scale = 1.0
+	lmgi.directional = false                     # Rock-solid GLES3 / Web compatibility
 	lmgi.use_texture_for_bounces = true
 	lmgi.interior = true
 	lmgi.environment_mode = LightmapGI.ENVIRONMENT_MODE_DISABLED
 	lmgi.generate_probes_subdiv = LightmapGI.GENERATE_PROBES_SUBDIV_8
 	lmgi.bias = 0.0005
 	lmgi.max_texture_size = 4096
-	print("  [+] LightmapGI: High Quality, Bounces=2, Indirect=0.75, Denoiser=0.6, Directional=OFF")
+	print("  [+] LightmapGI: ULTRA Quality, 1.5x Texel Scale, 2.0x Supersampling, Bounces=2, Indirect=0.75")
 
 	print("----------------------------------------------------------------------")
-	print(">> SETUP COMPLETE (Balanced Atmospheric Mode):")
-	print("   - 0 Light nodes (pure mesh emission)")
+	print(">> SETUP COMPLETE (Ultra Quality Emissive Mode):")
+	print("   - Quality: ULTRA (maximum ray samples per texel)")
+	print("   - Texel Scale: 1.5 (eliminates polygon blockiness / seams)")
+	print("   - Supersampling: 2.0x (sub-pixel ray antialiasing)")
 	print("   - cieling_prop: energy 10.0 (#e8a94f)")
 	print("   - light_2:      energy 9.0 (#e8a94f)")
-	print("   - LightmapGI: 2 bounces, 0.75 indirect energy, denoiser 0.6")
+	print("   - LightmapGI: 2 bounces, 0.75 indirect energy, denoiser 0.4")
 	print("======================================================================")
 	print("NEXT STEPS:")
 	print("   1. Press Ctrl+S to save world.scn.")
