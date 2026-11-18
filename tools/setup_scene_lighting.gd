@@ -1,17 +1,13 @@
 ## ===========================================================================
-## VINADI — Unified Lightmap Setup (Claude-Aligned Production Standard)
-## Implements Claude's full 6-point lighting & lightmap reconstruction:
-##   1. Direct analytical lights (31 BAKE_STATIC lights from world.tscn)
-##      - Clean direct ray sampling: eliminates Monte Carlo "leopard spots"
-##      - Spaced intervals (10-12m) so <=3-4 lights touch any mesh
-##      - Color: #e8a94f (warm amber sci-fi palette)
-##      - Zero runtime draw calls or shader passes (100% baked!)
-##   2. Lowered emissive mesh multipliers (1.5 - 2.0)
-##      - Kept for visual fixture glow without blowing out or casting noisy rays
-##      - UV2 automatically verified and generated on all fixtures
-##   3. Denoiser boosted to 1.0 (cleans any remaining variance)
-##   4. Bounces lowered to 2, indirect energy 0.4 (eliminates overexposure)
-##   5. Directional set to false (avoids GLES3 driver texture crash, saves VRAM)
+## VINADI — Pure Emissive Lightmap Setup (#e8a94f Amber)
+## Configures scene for 100% emissive-only lightmap baking:
+##   - ZERO Light3D nodes (clears all lights under 'Light' per user directive)
+##   - Cranked emissive multipliers on all fixtures:
+##       * cieling_prop: 30.0 (Surface 0, #e8a94f) -> reaches 8m down to floor
+##       * light_2:      28.0 (Surface 1, #e8a94f) -> floods corridors
+##       * cieling_prop_2: 30.0 (Surface 0, #e8a94f)
+##   - Automatic UV2 unwrap on all fixture meshes (required for emission_on_uv2)
+##   - LightmapGI: 3 bounces, 1.2 bounce indirect energy, denoiser 0.8
 ## ===========================================================================
 @tool
 extends EditorScript
@@ -21,79 +17,34 @@ const AMBER_COLOR := Color("e8a94f") # Color(0.9098, 0.6627, 0.3098, 1.0)
 func _run() -> void:
 	var scene_root := get_scene()
 	if not scene_root:
-		push_error("[LightingSetup] No scene open. Open world.scn first.")
+		push_error("[EmissiveSetup] No scene open. Open world.scn first.")
 		return
 	execute_setup(scene_root)
 
 static func execute_setup(scene_root: Node) -> void:
 	print("")
 	print("======================================================================")
-	print("   VINADI — Applying Unified Lighting & Bake Fix (Claude Standard)")
+	print("   VINADI — Pure Emissive Lighting Setup (No Lights, Cranked #e8a94f)")
 	print("======================================================================")
 
-	var tscn: PackedScene = load("res://world/world.tscn")
-	if not tscn:
-		push_error("[LightingSetup] Failed to load res://world/world.tscn!")
-		return
-	var t_inst: Node = tscn.instantiate()
-
-	# ── 1. RESTORE ALL 31 DIRECT BAKE_STATIC LIGHTS UNDER 'Light' ───────────
-	var target_light_parent := scene_root.find_child("Light", true, false) as Node3D
-	if not target_light_parent:
-		target_light_parent = Node3D.new()
-		target_light_parent.name = "Light"
-		scene_root.add_child(target_light_parent)
-		target_light_parent.owner = scene_root
-		print("  [+] Created 'Light' parent node under scene root.")
-
-	var source_light_parent := t_inst.find_child("Light", true, false) as Node3D
-	if source_light_parent:
-		for c in target_light_parent.get_children():
-			target_light_parent.remove_child(c)
+	# ── 1. REMOVE ALL LIGHT3D NODES (USER NOTE: NO LIGHT NEEDED) ──────────────
+	var light_parent := scene_root.find_child("Light", true, false)
+	var removed_lights := 0
+	if light_parent:
+		for c in light_parent.get_children():
+			light_parent.remove_child(c)
 			c.queue_free()
+			removed_lights += 1
+		print("  [x] Removed all %d lights under 'Light' (pure emissive mode)" % removed_lights)
 
-		var shadow_heroes := [
-			"Spot_Spawn", "Spot_HeroPipes", "Spot_CorridorTurn",
-			"Spot_JunctionBranch", "Spot_HeroDescent", "Spot_WalkwayStart",
-			"Spot_ConnectingCorridor1", "Spot_DeepEntrance"
-		]
+	# Also check for any loose lights under root
+	for child in scene_root.get_children():
+		if child is Light3D:
+			scene_root.remove_child(child)
+			child.queue_free()
+			print("  [x] Removed loose light: ", child.name)
 
-		var light_count := 0
-		for child in source_light_parent.get_children():
-			var dupe := child.duplicate(Node.DUPLICATE_USE_INSTANTIATION | Node.DUPLICATE_SCRIPTS) as Node3D
-			if dupe:
-				if dupe is Light3D:
-					var l := dupe as Light3D
-					l.light_color = AMBER_COLOR
-					l.light_bake_mode = Light3D.BAKE_STATIC
-					l.light_indirect_energy = 0.4 # Claude standard (0.35 - 0.5)
-
-					if l is SpotLight3D:
-						var sl := l as SpotLight3D
-						sl.spot_angle = clampf(sl.spot_angle, 40.0, 50.0)
-						sl.spot_range = clampf(sl.spot_range, 8.0, 11.0)
-						sl.spot_angle_attenuation = 1.2
-
-						# Balanced energy: hero spots 1.8, filler spots 1.2
-						if l.name.begins_with("Spot_SpawnFill") or "Mid" in l.name:
-							sl.light_energy = 1.2
-							sl.shadow_enabled = false
-						else:
-							sl.light_energy = 1.8
-							sl.shadow_enabled = (l.name in shadow_heroes)
-					else:
-						# Area / Omni lights
-						l.light_energy = 1.4
-						l.shadow_enabled = false
-
-				target_light_parent.add_child(dupe)
-				dupe.owner = scene_root
-				_set_owner_recursive(dupe, scene_root)
-				light_count += 1
-
-		print("  [+] Restored %d direct BAKE_STATIC lights under 'Light' (#e8a94f, energy 1.2-1.8, indirect 0.4)" % light_count)
-
-	# ── 2. UNWRAP UV2 ON ALL EMISSIVE MESHES ─────────────────────────────────
+	# ── 2. UNWRAP UV2 ON ALL EMISSIVE FIXTURE MESHES ─────────────────────────
 	var unwrapped_emissive := 0
 	var processed_meshes := {}
 	for group_name in ["cieling_prop", "light_2", "cieling_prop_2"]:
@@ -118,7 +69,8 @@ static func execute_setup(scene_root: Node) -> void:
 							else:
 								push_warning("Failed to unwrap emissive mesh %s: Error %d" % [am.resource_name, err])
 
-	# ── 3. SET EMISSIVE MULTIPLIERS FOR VISUAL LOOK (CLAUDE: <=2.0) ─────────
+	# ── 3. CRANK UP EMISSIVE FIXTURE VALUES (#e8a94f AMBER) ───────────────────
+	# Ceiling fixtures: high 8m ceilings require 30.0 energy to reach the floor
 	var cp_group := scene_root.find_child("cieling_prop", true, false)
 	var cp_count := 0
 	if cp_group:
@@ -132,10 +84,11 @@ static func execute_setup(scene_root: Node) -> void:
 				if mat is StandardMaterial3D:
 					mat.emission_enabled = true
 					mat.emission = AMBER_COLOR
-					mat.emission_energy_multiplier = 1.5 # Visual glow only (Claude <= 2.0)
+					mat.emission_energy_multiplier = 30.0 # Cranked for 8m ceilings
 					cp_count += 1
-		print("  [+] cieling_prop: %d fixtures set to #e8a94f (energy 1.5, STATIC)" % cp_count)
+		print("  [+] cieling_prop: %d fixtures set to #e8a94f (energy 30.0, STATIC)" % cp_count)
 
+	# Wall / pillar corridor lamps: 28.0 energy to flood corridors with warm bounce
 	var l2_group := scene_root.find_child("light_2", true, false)
 	var l2_count := 0
 	if l2_group:
@@ -149,9 +102,9 @@ static func execute_setup(scene_root: Node) -> void:
 				if mat is StandardMaterial3D:
 					mat.emission_enabled = true
 					mat.emission = AMBER_COLOR
-					mat.emission_energy_multiplier = 2.0 # Visual glow only (Claude <= 2.0)
+					mat.emission_energy_multiplier = 28.0 # Cranked for wide corridor bounce
 					l2_count += 1
-		print("  [+] light_2: %d fixtures set to #e8a94f (energy 2.0, STATIC)" % l2_count)
+		print("  [+] light_2: %d fixtures set to #e8a94f (energy 28.0, STATIC)" % l2_count)
 
 	var cp2_group := scene_root.find_child("cieling_prop_2", true, false)
 	var cp2_count := 0
@@ -166,12 +119,12 @@ static func execute_setup(scene_root: Node) -> void:
 				if mat is StandardMaterial3D:
 					mat.emission_enabled = true
 					mat.emission = AMBER_COLOR
-					mat.emission_energy_multiplier = 1.5
+					mat.emission_energy_multiplier = 30.0
 					cp2_count += 1
 		if cp2_count > 0:
-			print("  [+] cieling_prop_2: %d fixtures set to #e8a94f (energy 1.5, STATIC)" % cp2_count)
+			print("  [+] cieling_prop_2: %d fixtures set to #e8a94f (energy 30.0, STATIC)" % cp2_count)
 
-	# ── 4. CONFIGURE LIGHTMAPGI (CLAUDE BALANCED SETTINGS) ────────────────────
+	# ── 4. LIGHTMAPGI FOR PURE EMISSIVE BOUNCE BAKING ────────────────────────
 	var lmgi: LightmapGI = scene_root.find_child("LightmapGI", true, false) as LightmapGI
 	if not lmgi:
 		lmgi = LightmapGI.new()
@@ -180,39 +133,30 @@ static func execute_setup(scene_root: Node) -> void:
 		lmgi.owner = scene_root
 
 	lmgi.quality = LightmapGI.BAKE_QUALITY_HIGH
-	lmgi.bounces = 2                      # Claude: Lower bounces to 2
-	lmgi.bounce_indirect_energy = 0.4     # Claude: 0.35 - 0.5 prevents blowout
-	lmgi.use_denoiser = true              # Claude: Denoiser ON
-	lmgi.denoiser_strength = 1.0          # Claude: Boosted to 1.0 (eliminates all noise)
+	lmgi.bounces = 3                     # 3 bounces ensures light spreads into all dark areas
+	lmgi.bounce_indirect_energy = 1.2    # Boosted to 1.2 so emissive bounce fully lights the map
+	lmgi.use_denoiser = true             # Denoiser ON to smooth ray sampling
+	lmgi.denoiser_strength = 0.8         # Strong denoiser to keep walls clean and smooth
 	lmgi.denoiser_range = 10
-	lmgi.directional = false              # Claude: Directional OFF (clean GLES3 & Web support)
-	lmgi.texel_scale = 1.0                # Consistent 1.0 texel scale
-	lmgi.use_texture_for_bounces = true
+	lmgi.directional = false             # Directional OFF for clean GLES3 / Web compatibility
+	lmgi.texel_scale = 1.0
+	lmgi.use_texture_for_bounces = true  # Essential for sampling emissive textures during bounces
 	lmgi.interior = true
 	lmgi.environment_mode = LightmapGI.ENVIRONMENT_MODE_DISABLED
 	lmgi.generate_probes_subdiv = LightmapGI.GENERATE_PROBES_SUBDIV_8
 	lmgi.bias = 0.0005
 	lmgi.max_texture_size = 4096
-	print("  [+] LightmapGI: High Quality, Bounces=2, Indirect=0.4, Denoiser=1.0, Directional=OFF")
-
-	t_inst.queue_free()
+	print("  [+] LightmapGI: High Quality, Bounces=3, Indirect=1.2, Denoiser=0.8, Directional=OFF")
 
 	print("----------------------------------------------------------------------")
-	print(">> SETUP COMPLETE (Claude-Standard Applied):")
-	print("   - 31 BAKE_STATIC analytical lights restored under 'Light' (#e8a94f)")
-	print("   - Emissive mesh multipliers dropped to 1.5 - 2.0 (aesthetic glow only)")
-	print("   - Denoiser strength raised to 1.0 (smooth, noiseless surfaces)")
-	print("   - Bounces set to 2, bounce indirect energy 0.4")
-	print("   - Directional set to OFF (halves lightmap VRAM, 100% GLES3 safe)")
-	print("   - 0 runtime draw call cost (everything is baked!)")
+	print(">> SETUP COMPLETE (Pure Emissive Mode):")
+	print("   - 0 Light nodes (pure mesh emission)")
+	print("   - cieling_prop: energy 30.0 (#e8a94f)")
+	print("   - light_2:      energy 28.0 (#e8a94f)")
+	print("   - LightmapGI: 3 bounces, 1.2 indirect energy, denoiser 0.8")
 	print("======================================================================")
 	print("NEXT STEPS:")
 	print("   1. Press Ctrl+S to save world.scn.")
 	print("   2. Go to: Scene -> Lightmap Baking -> Bake Lightmaps.")
 	print("   3. Close and reopen Godot after bake (clears GLES3 texture cache).")
 	print("======================================================================\n")
-
-static func _set_owner_recursive(node: Node, new_owner: Node) -> void:
-	for c in node.get_children():
-		c.owner = new_owner
-		_set_owner_recursive(c, new_owner)
