@@ -1,6 +1,8 @@
 extends Node3D
 class_name TimedChamberDoor
 
+signal door_fully_closed
+
 ## Assign the node that should move as the door (usually a MeshInstance3D
 ## or a Node3D containing the door mesh). If left empty, this node moves.
 @export_group("Door")
@@ -35,6 +37,9 @@ var _elapsed: float = 0.0
 var _open_position: Vector3
 var _closed_position: Vector3
 var _is_closed: bool = false
+var _force_closing: bool = false
+var _force_close_timer: float = 0.0
+const FORCE_CLOSE_DURATION: float = 1.6
 var _game_ui: Node = null
 
 
@@ -67,6 +72,17 @@ func _find_game_ui() -> void:
 		_game_ui = guis[0]
 
 
+func is_door_closed() -> bool:
+	return _is_closed
+
+
+func close_door_now() -> void:
+	if _is_closed or _force_closing:
+		return
+	_force_closing = true
+	_force_close_timer = 0.0
+
+
 ## Call this from the game's countdown if you already have one.
 ## Pass the elapsed time since the countdown began.
 func set_elapsed_time(seconds_elapsed: float) -> void:
@@ -75,6 +91,18 @@ func set_elapsed_time(seconds_elapsed: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _force_closing:
+		if not _is_closed:
+			_force_close_timer += delta
+			var prog := clampf(_force_close_timer / FORCE_CLOSE_DURATION, 0.0, 1.0)
+			var eased := pow(prog, closing_ease)
+			door_to_move.position = _open_position.lerp(_closed_position, eased)
+			if prog >= 1.0:
+				door_to_move.position = _closed_position
+				_is_closed = true
+				door_fully_closed.emit()
+		return
+
 	if _game_ui and is_instance_valid(_game_ui):
 		var total_t: float = float(_game_ui.get("total_time"))
 		var rem_t: float = float(_game_ui.get("time_remaining"))
@@ -88,6 +116,8 @@ func _process(delta: float) -> void:
 
 func reset_door() -> void:
 	_is_closed = false
+	_force_closing = false
+	_force_close_timer = 0.0
 	_elapsed = 0.0
 	if door_to_move:
 		door_to_move.position = _open_position
@@ -110,6 +140,7 @@ func _update_door() -> void:
 	if closing_duration <= 0.0:
 		door_to_move.position = _closed_position
 		_is_closed = true
+		door_fully_closed.emit()
 		return
 
 	var progress := (
@@ -127,3 +158,4 @@ func _update_door() -> void:
 	if seconds_remaining <= fully_closed_seconds_remaining:
 		door_to_move.position = _closed_position
 		_is_closed = true
+		door_fully_closed.emit()

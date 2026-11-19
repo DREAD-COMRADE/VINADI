@@ -163,6 +163,13 @@ func _process(delta: float) -> void:
 		_sync_boost_hud()
 
 	if time_remaining <= 0.0:
+		# Safety check: if player is safely inside decontamination chamber, complete win!
+		var decon := get_tree().get_nodes_in_group("decon_chamber")
+		for d in decon:
+			if d.has_method("is_player_inside") and d.is_player_inside():
+				if d.has_method("force_decontaminate"):
+					d.force_decontaminate()
+					return
 		trigger_game_over()
 
 
@@ -228,8 +235,10 @@ func trigger_game_over() -> void:
 	emit_signal("player_lost")
 
 
-func show_interact_prompt(visible_state: bool) -> void:
+func show_interact_prompt(visible_state: bool, prompt_text: String = "") -> void:
 	if _interact_prompt:
+		if prompt_text != "":
+			_interact_prompt.text = prompt_text
 		_interact_prompt.visible = visible_state and not game_ended and not is_paused
 
 
