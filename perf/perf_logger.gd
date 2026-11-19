@@ -226,7 +226,7 @@ func section_begin(label: String) -> void:
 func section_end(label: String) -> void:
 	if not _section_start.has(label):
 		return
-	var ms := (Time.get_ticks_usec() - _section_start[label]) / 1000.0
+	var ms: float = (Time.get_ticks_usec() - int(_section_start[label])) / 1000.0
 	_section_start.erase(label)
 	var e: Dictionary = _sections.get(label, {"count": 0, "total": 0.0, "max": 0.0})
 	e["count"] += 1
