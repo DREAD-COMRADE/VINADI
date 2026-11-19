@@ -1,23 +1,20 @@
-extends Control
+extends CanvasLayer
 
 ## ==============================================================================
 ## VINADI — LOADING SCREEN & LIVE IN-PLACE SHADER PRE-COMPILATION SYSTEM
-## Eliminates both first-launch and mid-game shader compilation freezes:
-## 1. Live In-Place Real-World Frustum Tour:
-##    Directly instantiates world.scn behind an opaque curtain and flies an automated
-##    tour camera through all facility sectors (Spawn -> Hero Pipes -> Corridor Turn ->
-##    Junction -> Walkways -> Decon Chamber) sweeping 360 degrees.
-##    Forces the OpenGL driver to compile all sector geometry, materials, and lightmap
-##    passes BEFORE the curtain is raised, completely eliminating the 4.1s mid-game freeze!
-## 2. Pumping OS Message Loop:
-##    Awaits RenderingServer.frame_post_draw between sweeps, keeping the Windows OS
-##    event loop responsive so Windows NEVER flags "Not Responding".
-## 3. Main-Viewport Screen Backbuffer Allocation:
-##    Pre-allocates the 7.0 MB screen-reading backbuffer and compiles gasmask_lens.gdshader
-##    on the native viewport resolution behind the curtain.
-## 4. Seamless Curtain Lift:
-##    Because world.scn is already instantiated and rendered in-place, the transition
-##    is instant (0 ms second instantiate cost) with zero hitching!
+## 1. Top-Level Canvas Layer (layer = 100):
+##    Guaranteed to render ON TOP of all 3D passes, GasmaskOverlay (layer 4),
+##    and GameUI (layer 6). Clean, crisp loading UI with zero distortion bleeding.
+## 2. Universal Audio Silencing:
+##    Mutes Master audio bus and pauses all world audio players during loading,
+##    preventing any music leakage at 60% or from deferred calls. Future-proof for
+##    any custom menu or in-game music tracks.
+## 3. Live In-Place Real-World Frustum Tour:
+##    Precompiles all sector shaders, materials, and lightmap passes across 10 waypoints
+##    while pumping OS events (eliminates mid-game freezes and "Not Responding").
+## 4. Off-Screen Screen-Reading Shader Warmup:
+##    Pre-allocates the 7.0 MB hint_screen_texture backbuffer on a hidden sub-layer (layer 1)
+##    completely behind the loading screen.
 ## ==============================================================================
 
 @export_file("*.scn", "*.tscn") var target_scene_path: String = "res://world/world.scn"
@@ -29,6 +26,10 @@ extends Control
 @onready var tips_label: Label = get_node_or_null("%TipsLabel")
 @onready var emblem: TextureRect = get_node_or_null("%Emblem")
 @onready var fade_rect: ColorRect = get_node_or_null("%FadeRect")
+@onready var background: TextureRect = get_node_or_null("Background")
+@onready var dimmer_overlay: ColorRect = get_node_or_null("DimmerOverlay")
+@onready var center_content: CenterContainer = get_node_or_null("CenterContent")
+@onready var bottom_container: MarginContainer = get_node_or_null("BottomContainer")
 
 enum State {
 	START,
@@ -47,6 +48,7 @@ var _tip_time: float = 0.0
 var _tip_index: int = 0
 var _packed_scene: PackedScene = null
 var _world_instance: Node = null
+var _suppressed_canvas_layers: Array[CanvasLayer] = []
 
 const MIN_DISPLAY_TIME: float = 1.2
 var _elapsed: float = 0.0
@@ -94,8 +96,12 @@ func _pm(label: String) -> void:
 
 
 func _ready() -> void:
-	z_index = 1000 # Keep loading screen strictly on top of all 3D passes
+	# Layer 100 guarantees loading screen renders above all in-game CanvasLayers (Gasmask=4, GameUI=6)
+	layer = 100
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+	# Silence master audio bus so no sound or music leaks during loading
+	AudioServer.set_bus_mute(0, true)
 
 	if target_scene_path == "res://world/world.tscn" and ResourceLoader.exists("res://world/world.scn"):
 		target_scene_path = "res://world/world.scn"
@@ -121,6 +127,7 @@ func _ready() -> void:
 	var err := ResourceLoader.load_threaded_request(target_scene_path, "", true)
 	if err != OK:
 		push_error("[LoadingScreen] Failed to start threaded load for: " + target_scene_path)
+		AudioServer.set_bus_mute(0, false)
 		get_tree().change_scene_to_file(target_scene_path)
 		return
 
@@ -192,6 +199,7 @@ func _handle_streaming() -> void:
 
 	elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 		push_error("[LoadingScreen] Threaded load failed! Falling back to direct load.")
+		AudioServer.set_bus_mute(0, false)
 		get_tree().change_scene_to_file(target_scene_path)
 
 
@@ -200,6 +208,7 @@ func _start_shader_warmup() -> void:
 	_packed_scene = ResourceLoader.load_threaded_get(target_scene_path)
 	_pe("LS load_threaded_get (finalize packed scene)")
 	if not _packed_scene:
+		AudioServer.set_bus_mute(0, false)
 		get_tree().change_scene_to_file(target_scene_path)
 		return
 
@@ -213,14 +222,25 @@ func _start_shader_warmup() -> void:
 
 
 func _perform_live_frustum_tour() -> void:
-	# 1. Instantiate the real world scene directly into the root tree
+	# 1. Instantiate world.scn directly into the scene tree behind this loading screen
 	_pb("LS 1 in-place world instantiation")
 	_world_instance = _packed_scene.instantiate()
 	get_tree().root.add_child(_world_instance)
-	get_tree().root.move_child(_world_instance, 0) # Keep LoadingScreen on top visually
+	get_tree().root.move_child(_world_instance, 0)
 	_pe("LS 1 in-place world instantiation")
 
-	# 2. Suppress player controls, audio, and match countdown during tour
+	# 2. Silence all audio and stop all music in the world instance
+	AudioServer.set_bus_mute(0, true)
+	_silence_all_audio(_world_instance)
+
+	# 3. Suppress all child CanvasLayers in the world (GasmaskOverlay layer 4, GameUI layer 6)
+	_suppressed_canvas_layers.clear()
+	for child in _world_instance.find_children("*", "CanvasLayer", true, false):
+		if child is CanvasLayer:
+			child.visible = false
+			_suppressed_canvas_layers.append(child)
+
+	# 4. Suppress player controls & camera
 	var player: Node = _world_instance.find_child("Player", true, false)
 	if not player:
 		var players := get_tree().get_nodes_in_group("player")
@@ -233,6 +253,7 @@ func _perform_live_frustum_tour() -> void:
 		if pcam and pcam is Camera3D:
 			pcam.current = false
 
+	# 5. Pause match countdown timer
 	var game_ui: Node = _world_instance.find_child("GameUI", true, false)
 	if not game_ui:
 		var guis := get_tree().get_nodes_in_group("game_ui")
@@ -240,20 +261,10 @@ func _perform_live_frustum_tour() -> void:
 			game_ui = guis[0]
 	if game_ui:
 		game_ui.set("is_running", false)
-		if "visible" in game_ui:
-			game_ui.visible = false
-
-	var hud: Node = _world_instance.find_child("UI", true, false)
-	if hud and "visible" in hud:
-		hud.visible = false
-
-	var music_player: AudioStreamPlayer = _world_instance.find_child("InGameMusicPlayer", true, false) as AudioStreamPlayer
-	if music_player:
-		music_player.stop()
 
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-	# 3. Create temporary high-FOV tour camera
+	# 6. Create temporary high-FOV tour camera
 	var tour_cam := Camera3D.new()
 	tour_cam.name = "ShaderTourCamera"
 	tour_cam.fov = 95.0
@@ -261,7 +272,7 @@ func _perform_live_frustum_tour() -> void:
 	_world_instance.add_child(tour_cam)
 	tour_cam.current = true
 
-	# 4. Sweep 360 degrees across all corridor sectors
+	# 7. Sweep 360 degrees across all facility sectors
 	_pb("LS 2 real-world sector frustum tour")
 	var total_waypoints: int = SECTOR_WAYPOINTS.size()
 	var total_steps: int = total_waypoints * 4
@@ -284,30 +295,30 @@ func _perform_live_frustum_tour() -> void:
 				]
 	_pe("LS 2 real-world sector frustum tour")
 
-	# 5. Fullscreen main-viewport hint_screen_texture & gasmask lens warmup
+	# 8. Fullscreen main-viewport hint_screen_texture warmup (under a sub-layer, hidden behind Layer 100)
 	_pb("LS 3 screen-reading backbuffer & gasmask lens warmup")
 	if ResourceLoader.exists("res://shaders/gasmask_lens.gdshader"):
 		var lens_shader: Shader = load("res://shaders/gasmask_lens.gdshader")
 		if lens_shader:
+			var temp_canvas := CanvasLayer.new()
+			temp_canvas.layer = 1 # Renders on native viewport behind LoadingScreen (layer 100)
 			var lens_rect := ColorRect.new()
-			lens_rect.name = "WarmupLensOverlay"
 			lens_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 			lens_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var sm := ShaderMaterial.new()
 			sm.shader = lens_shader
 			sm.set_shader_parameter("lens_distortion", 0.12)
 			lens_rect.material = sm
-			lens_rect.modulate = Color(1, 1, 1, 0.01)
-			add_child(lens_rect)
-			move_child(lens_rect, 1)
+			temp_canvas.add_child(lens_rect)
+			_world_instance.add_child(temp_canvas)
 
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 
-			lens_rect.queue_free()
+			temp_canvas.queue_free()
 	_pe("LS 3 screen-reading backbuffer & gasmask lens warmup")
 
-	# 6. Clean up tour camera and reset doors
+	# 9. Clean up tour camera and reset chamber doors
 	tour_cam.queue_free()
 
 	var doors := get_tree().get_nodes_in_group("chamber_door")
@@ -319,16 +330,33 @@ func _perform_live_frustum_tour() -> void:
 	print("[LoadingScreen] Live sector frustum tour complete. All facility shaders pre-compiled.")
 
 
+func _silence_all_audio(node: Node) -> void:
+	if node is AudioStreamPlayer or node is AudioStreamPlayer2D or node is AudioStreamPlayer3D:
+		node.stop()
+		node.stream_paused = true
+	for child in node.get_children():
+		_silence_all_audio(child)
+
+
 func _transition_to_game() -> void:
 	if not is_instance_valid(_world_instance):
+		AudioServer.set_bus_mute(0, false)
 		get_tree().change_scene_to_file(target_scene_path)
 		return
 
+	# Smooth curtain fade-out
 	if fade_rect:
 		fade_rect.visible = true
+		fade_rect.modulate = Color(1, 1, 1, 0)
 		var tw := create_tween()
-		tw.tween_property(self, "modulate:a", 0.0, 0.3)
+		tw.tween_property(fade_rect, "modulate:a", 1.0, 0.25)
 		await tw.finished
+
+	# Restore all world CanvasLayers (GasmaskOverlay layer 4, GameUI layer 6)
+	for cl in _suppressed_canvas_layers:
+		if is_instance_valid(cl):
+			cl.visible = true
+	_suppressed_canvas_layers.clear()
 
 	# Restore player camera & controls
 	var player: Node = _world_instance.find_child("Player", true, false)
@@ -344,7 +372,7 @@ func _transition_to_game() -> void:
 			player.enable_controls()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-	# Restore UI & match timer
+	# Restore match countdown timer and HUD
 	var game_ui: Node = _world_instance.find_child("GameUI", true, false)
 	if not game_ui:
 		var guis := get_tree().get_nodes_in_group("game_ui")
@@ -353,17 +381,16 @@ func _transition_to_game() -> void:
 	if game_ui:
 		game_ui.set("time_remaining", game_ui.get("total_time"))
 		game_ui.set("is_running", true)
-		if "visible" in game_ui:
-			game_ui.visible = true
 
-	var hud: Node = _world_instance.find_child("UI", true, false)
-	if hud and "visible" in hud:
-		hud.visible = true
+	# Unmute Master audio bus for live gameplay
+	AudioServer.set_bus_mute(0, false)
 
-	# Start background music
-	var music_player: AudioStreamPlayer = _world_instance.find_child("InGameMusicPlayer", true, false) as AudioStreamPlayer
-	if music_player:
-		music_player.play()
+	# Start in-game music clean from 0.0s (supports any custom music uploaded later)
+	for p in _world_instance.find_children("*", "AudioStreamPlayer", true, false):
+		p.stream_paused = false
+		if p.name == "InGameMusicPlayer" or p.name.to_lower().contains("music"):
+			p.seek(0.0)
+			p.play()
 
 	_pm("LS: handoff to live world scene")
 	get_tree().current_scene = _world_instance

@@ -5,13 +5,8 @@
 [ext_resource type="FontFile" uid="uid://c3rwer21tqist" path="res://fonts/Rajdhani-SemiBold.ttf" id="4_font"]
 [ext_resource type="Theme" uid="uid://dieskda023ip1" path="res://ui/new_theme.tres" id="5_theme"]
 
-[node name="LoadingScreen" type="Control" unique_id=1009752822]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="LoadingScreen" type="CanvasLayer" unique_id=1009752822]
+layer = 100
 script = ExtResource("1_script")
 
 [node name="Background" type="TextureRect" parent="." unique_id=1379275919]
