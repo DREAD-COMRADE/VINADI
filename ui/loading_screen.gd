@@ -2,11 +2,7 @@ extends Control
 
 ## ==============================================================================
 ## VINADI — LOADING SCREEN & SHADER PRE-COMPILATION SYSTEM
-## Professional asynchronous scene streaming and shader warmup.
-## - Fully isolated: in-game UI, music, and countdown NEVER bleed into loading screen.
-## - Background threaded loading via ResourceLoader.
-## - Smooth interpolated progress bar and Rajdhani typography.
-## - Clean native scene transition to world.scn with full 20.0s match timer.
+## (INSTRUMENTED COPY: identical logic, plus PerfLogger timers "LS ..." and marks)
 ## ==============================================================================
 
 @export_file("*.scn", "*.tscn") var target_scene_path: String = "res://world/world.scn"
@@ -41,7 +37,6 @@ var _tip_time: float = 0.0
 var _tip_index: int = 0
 var _packed_scene: PackedScene = null
 
-# Minimum readable display time (seconds) so the bar animates smoothly
 const MIN_DISPLAY_TIME: float = 1.2
 var _elapsed: float = 0.0
 var _warmup_done: bool = false
@@ -55,10 +50,28 @@ const TIPS := [
 ]
 
 
+# ---- PerfLogger helpers (safe if the autoload is missing)
+func _pb(label: String) -> void:
+	var p := get_node_or_null("/root/PerfLogger")
+	if p:
+		p.section_begin(label)
+
+
+func _pe(label: String) -> void:
+	var p := get_node_or_null("/root/PerfLogger")
+	if p:
+		p.section_end(label)
+
+
+func _pm(label: String) -> void:
+	var p := get_node_or_null("/root/PerfLogger")
+	if p:
+		p.mark(label)
+
+
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-	# Automatically prefer world.scn if it exists, fallback to world.tscn
 	if target_scene_path == "res://world/world.tscn" and ResourceLoader.exists("res://world/world.scn"):
 		target_scene_path = "res://world/world.scn"
 	elif not ResourceLoader.exists(target_scene_path):
@@ -79,7 +92,7 @@ func _ready() -> void:
 		fade_rect.modulate = Color(1, 1, 1, 0)
 		fade_rect.visible = false
 
-	# Begin threaded background loading
+	_pm("LS: threaded load requested")
 	var err := ResourceLoader.load_threaded_request(target_scene_path, "", true)
 	if err != OK:
 		push_error("[LoadingScreen] Failed to start threaded load for: " + target_scene_path)
@@ -92,12 +105,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_elapsed += delta
 
-	# Breathing emblem animation
 	_pulse_time += delta * 3.0
 	if emblem:
 		emblem.modulate.a = 0.75 + sin(_pulse_time) * 0.2
 
-	# Tips rotation
 	_tip_time += delta
 	if _tip_time >= 3.5:
 		_tip_time = 0.0
@@ -108,7 +119,6 @@ func _process(delta: float) -> void:
 			tw.tween_callback(func(): tips_label.text = TIPS[_tip_index])
 			tw.tween_property(tips_label, "modulate:a", 0.7, 0.15)
 
-	# Smooth progress bar interpolation
 	_display_progress = move_toward(_display_progress, _target_progress, delta * 85.0)
 	if progress_bar:
 		progress_bar.value = _display_progress
@@ -120,7 +130,6 @@ func _process(delta: float) -> void:
 			_handle_streaming()
 
 		State.WARMING_SHADERS:
-			# Progress is updating towards 95%
 			pass
 
 		State.FINALIZING:
@@ -153,6 +162,7 @@ func _handle_streaming() -> void:
 		_target_progress = 95.0
 		if status_label:
 			status_label.text = "PRE-COMPILING GRAPHICS SHADERS & PIPELINES..."
+		_pm("LS: threaded load finished, warmup starting")
 		call_deferred("_start_shader_warmup")
 
 	elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
@@ -161,7 +171,9 @@ func _handle_streaming() -> void:
 
 
 func _start_shader_warmup() -> void:
+	_pb("LS load_threaded_get (finalize packed scene)")
 	_packed_scene = ResourceLoader.load_threaded_get(target_scene_path)
+	_pe("LS load_threaded_get (finalize packed scene)")
 	if not _packed_scene:
 		get_tree().change_scene_to_file(target_scene_path)
 		return
@@ -170,6 +182,7 @@ func _start_shader_warmup() -> void:
 
 	_warmup_done = true
 	_state = State.FINALIZING
+	_pm("LS: warmup done")
 	if status_label:
 		status_label.text = "DECONTAMINATION PROTOCOL READY"
 
@@ -181,14 +194,19 @@ func _perform_shader_warmup() -> void:
 
 	var unique_materials: Dictionary = {}
 
-	# 1. Collect every material from the packed scene so we warm up the REAL
-	#    meshes — not generic quads. This compiles every UV2+lightmap variant.
+	# 1. Collect real materials from the packed scene
 	if _packed_scene:
+		_pb("LS 1a instantiate whole world just to collect materials")
 		var temp_instance: Node = _packed_scene.instantiate()
+		_pe("LS 1a instantiate whole world just to collect materials")
+		_pb("LS 1b walk nodes + collect materials")
 		_collect_materials_from_node(temp_instance, unique_materials)
+		_pe("LS 1b walk nodes + collect materials")
+		_pb("LS 1c free temp world instance")
 		temp_instance.free()
+		_pe("LS 1c free temp world instance")
 
-	# Fallback: also load from material directory in case some aren't in the scene
+	# Fallback materials
 	var mat_files := [
 		"res://material/chamber.tres",
 		"res://material/pipe_valve.tres",
@@ -203,18 +221,19 @@ func _perform_shader_warmup() -> void:
 		"res://material/wall_pipe.tres",
 		"res://material/Weathered Rusty Shutter.tres"
 	]
+	_pb("LS 1d load fallback material files")
 	for path in mat_files:
 		if ResourceLoader.exists(path):
 			var res = load(path)
 			if res is Material:
 				unique_materials[res] = true
+	_pe("LS 1d load fallback material files")
 
-	# 2. Render dummy quads in isolated SubViewport for every collected material.
-	#    Use the actual scene's mesh if possible, fallback to a QuadMesh.
+	# 2. Render dummy quads in SubViewport for collected materials
+	_pb("LS 2 create warmup quads + LightmapGI (%d materials)" % unique_materials.size())
 	var quad_mesh := QuadMesh.new()
 	quad_mesh.size = Vector2(0.2, 0.2)
 
-	# Include LightmapGI so lightmapped shader pipelines (UV2 + SH) are compiled
 	var warmup_lmgi := LightmapGI.new()
 	warmup_container.add_child(warmup_lmgi)
 
@@ -230,14 +249,17 @@ func _perform_shader_warmup() -> void:
 			mi.position = Vector3((col - 5) * 0.25, (row - 3) * 0.25, 0.0)
 			warmup_container.add_child(mi)
 			count += 1
+	_pe("LS 2 create warmup quads + LightmapGI (%d materials)" % unique_materials.size())
 
-	# 3. Force the world.exr lightmap atlas into VRAM now, while the loading
-	#    screen is still up. This is the main source of the first-frame freeze.
+	# 3. Force world.exr into VRAM
 	if ResourceLoader.exists("res://world/world.exr"):
-		var _lm_tex = load("res://world/world.exr")  # holds reference in VRAM
+		_pb("LS 3 load world.exr")
+		var _lm_tex = load("res://world/world.exr")
+		_pe("LS 3 load world.exr")
 
-	# 4. Warm up fullscreen post-process gasmask lens shader
+	# 4. Gasmask lens shader
 	if ResourceLoader.exists("res://shaders/gasmask_lens.gdshader"):
+		_pb("LS 4 gasmask lens shader")
 		var lens_shader: Shader = load("res://shaders/gasmask_lens.gdshader")
 		if lens_shader:
 			var sm := ShaderMaterial.new()
@@ -246,9 +268,11 @@ func _perform_shader_warmup() -> void:
 			cr.material = sm
 			cr.size = Vector2(128, 128)
 			warmup_viewport.add_child(cr)
+		_pe("LS 4 gasmask lens shader")
 
-	# 5. Warm up gas hazard particle shader
+	# 5. Gas hazard particle shader
 	if ResourceLoader.exists("res://material/vinadi_pressurized_gas_process_material.tres"):
+		_pb("LS 5 gas particles setup")
 		var part_mat = load("res://material/vinadi_pressurized_gas_process_material.tres")
 		if part_mat:
 			var particles := GPUParticles3D.new()
@@ -258,11 +282,14 @@ func _perform_shader_warmup() -> void:
 			particles.one_shot = true
 			particles.emitting = true
 			warmup_container.add_child(particles)
+		_pe("LS 5 gas particles setup")
 
-	# 6. Force-render extra frames so the GPU finishes compiling all pipelines.
-	#    4 frames catches even the slowest shader variants on first run.
-	for _i in 4:
+	# 6. Render 4 frames behind loading screen to compile pipelines
+	for i in 4:
+		var lbl := "LS 6 warmup render frame %d (first draw = GL shader compile)" % (i + 1)
+		_pb(lbl)
 		await get_tree().process_frame
+		_pe(lbl)
 
 	print("[LoadingScreen] Pre-compiled %d shader variants + uploaded lightmap EXR." % count)
 
@@ -288,13 +315,11 @@ func _transition_to_game() -> void:
 		get_tree().change_scene_to_file(target_scene_path)
 		return
 
-	# Fade to black smoothly
 	if fade_rect:
 		fade_rect.visible = true
 		var tw := create_tween()
 		tw.tween_property(fade_rect, "modulate:a", 1.0, 0.2)
 		await tw.finished
 
-	# Native clean scene swap: old scene freed, new scene initialized fresh
-	# Countdown timer starts at full 20.0s, music starts, no UI bleed!
+	_pm("LS: change_scene_to_packed (world instantiate happens right after)")
 	get_tree().change_scene_to_packed(_packed_scene)
