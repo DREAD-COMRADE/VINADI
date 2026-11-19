@@ -95,4 +95,4 @@ environment/defaults/default_clear_color=Color(0, 0, 0, 1)
 
 [autoload]
 
-PerfLogger="res://perf/perf_logger.gd"
+PerfLogger="*res://perf/perf_logger.gd"
