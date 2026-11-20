@@ -1,5 +1,7 @@
 ﻿extends CanvasLayer
 
+const UIModals = preload("res://ui/ui_modals.gd")
+
 # ==============================================================================
 # VINADI â€” GAMEPLAY CONTROLLER & EVENT COORDINATOR
 # Drives 20s countdown, level win/loss screens, pause menu, interact prompts, and HUD.
@@ -23,6 +25,10 @@ var _interact_prompt: Label
 var _win_screen: Control
 var _game_over_screen: Control
 var _pause_screen: Control
+var _win_subtitle_lbl: Label = null
+var _win_stats_lbl: Label = null
+var _scoreboard_modal: Control = null
+var _credits_modal: Control = null
 
 
 var _bg_music_player: AudioStreamPlayer = null
@@ -253,6 +259,18 @@ func trigger_win() -> void:
 		var tw := create_tween()
 		tw.tween_property(_bg_music_player, "volume_db", -80.0, 1.2)
 		tw.tween_callback(_bg_music_player.stop)
+
+	# Calculate evacuation time and record to persistent scoreboard
+	var time_taken: float = maxf(0.01, total_time - time_remaining)
+	var score_info: Dictionary = ScoreManager.save_score(time_taken, "DECONTAMINATED")
+
+	if _win_subtitle_lbl:
+		_win_subtitle_lbl.text = "%0.2f SECONDS — AIRLOCK SEALED" % time_taken
+	if _win_stats_lbl:
+		var rank_str := "LEADERBOARD RANK #%d" % score_info.get("rank", 1)
+		var best_tag := "  ★ NEW PERSONAL RECORD! ★" if score_info.get("is_new_best", false) else ""
+		_win_stats_lbl.text = "OPERATIVE: %s  |  %s%s" % [ScoreManager.get_player_name(), rank_str, best_tag]
+
 	if _win_screen:
 		_win_screen.visible = true
 	if _interact_prompt:
@@ -499,13 +517,25 @@ func _build_end_screen(
 		sub_lbl.add_theme_font_override("font", font)
 	content_box.add_child(sub_lbl)
 
-	# Cleanly aligned button row (Retry & Main Menu)
+	var is_win_screen: bool = (title == "DECONTAMINATED")
+	if is_win_screen:
+		_win_subtitle_lbl = sub_lbl
+		var stats_lbl := Label.new()
+		stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stats_lbl.add_theme_font_size_override("font_size", 18)
+		stats_lbl.add_theme_color_override("font_color", Color(0.2, 1.0, 0.55))
+		if font:
+			stats_lbl.add_theme_font_override("font", font)
+		content_box.add_child(stats_lbl)
+		_win_stats_lbl = stats_lbl
+
+	# Cleanly aligned button row (Retry, Scoreboard, Credits & Main Menu)
 	var btn_row: HBoxContainer = HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	btn_row.add_theme_constant_override("separation", 18)
+	btn_row.add_theme_constant_override("separation", 14)
 	content_box.add_child(btn_row)
 
-	var retry_btn: Button = _create_sci_fi_button(btn_text, Vector2(210, 52), font)
+	var retry_btn: Button = _create_sci_fi_button(btn_text, Vector2(170, 48), font)
 	retry_btn.pressed.connect(func():
 		Engine.time_scale = 1.0
 		get_tree().paused = false
@@ -513,7 +543,16 @@ func _build_end_screen(
 	)
 	btn_row.add_child(retry_btn)
 
-	var menu_btn: Button = _create_sci_fi_button("MAIN MENU", Vector2(210, 52), font)
+	if is_win_screen:
+		var score_btn: Button = _create_sci_fi_button("RECORDS", Vector2(170, 48), font)
+		score_btn.pressed.connect(_show_scoreboard)
+		btn_row.add_child(score_btn)
+
+		var cred_btn: Button = _create_sci_fi_button("CREDITS", Vector2(170, 48), font)
+		cred_btn.pressed.connect(_show_credits)
+		btn_row.add_child(cred_btn)
+
+	var menu_btn: Button = _create_sci_fi_button("MAIN MENU", Vector2(170, 48), font)
 	menu_btn.pressed.connect(func():
 		Engine.time_scale = 1.0
 		get_tree().paused = false
@@ -523,6 +562,22 @@ func _build_end_screen(
 
 	parent.add_child(overlay)
 	return overlay
+
+
+func _show_scoreboard() -> void:
+	if not _scoreboard_modal:
+		_scoreboard_modal = UIModals.build_scoreboard_modal(self)
+	else:
+		UIModals.refresh_scoreboard_data(_scoreboard_modal)
+	_scoreboard_modal.visible = true
+
+
+func _show_credits() -> void:
+	if not _credits_modal:
+		_credits_modal = UIModals.build_credits_modal(self)
+	else:
+		UIModals.refresh_credits_player(_credits_modal)
+	_credits_modal.visible = true
 
 
 func _create_sci_fi_button(text_str: String, min_size: Vector2, font: FontFile) -> Button:

@@ -1,27 +1,53 @@
 extends Control
 
+const UIModals = preload("res://ui/ui_modals.gd")
+
 ## ==============================================================================
 ## VINADI — MAIN MENU CONTROLLER
 ## Displays title, backdrop, gas mask emblem, and sci-fi interactive buttons.
 ## Plays ambient theme music on loop.
-## CRT overlay shader covers all UI for a retro industrial monitor feel.
+## Features:
+##   - Operative Callsign input (saved across sessions for scoreboard & credits)
+##   - Live Scoreboard / Records viewer (ranks, completion times, status)
+##   - Credits screen attributing dreadcomrade, soundtrack, and the player!
+##   - CRT overlay shader covers all UI for a retro industrial monitor feel.
 ## ==============================================================================
 
 @onready var play_button: Button = %PlayButton
+@onready var scoreboard_button: Button = %ScoreboardButton
+@onready var credits_button: Button = %CreditsButton
 @onready var quit_button: Button = %QuitButton
+@onready var name_input: LineEdit = %NameInput
 @onready var music_player: AudioStreamPlayer = %MusicPlayer
 @onready var crt_overlay: ColorRect = %CRTOverlay
 
+var _scoreboard_modal: Control = null
+var _credits_modal: Control = null
+
 
 func _ready() -> void:
-	# Ensure cursor is free in the main menu
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+	# Initialize player name
+	if name_input:
+		var current_name: String = ScoreManager.get_player_name()
+		name_input.text = current_name
+		name_input.text_changed.connect(_on_name_changed)
+		name_input.text_submitted.connect(func(_new_text: String): play_button.grab_focus())
 
 	# Connect buttons
 	if play_button:
 		play_button.pressed.connect(_on_play_pressed)
 		_setup_button_hover(play_button)
 		play_button.grab_focus()
+
+	if scoreboard_button:
+		scoreboard_button.pressed.connect(_on_scoreboard_pressed)
+		_setup_button_hover(scoreboard_button)
+
+	if credits_button:
+		credits_button.pressed.connect(_on_credits_pressed)
+		_setup_button_hover(credits_button)
 
 	if quit_button:
 		quit_button.pressed.connect(_on_quit_pressed)
@@ -34,7 +60,15 @@ func _ready() -> void:
 			music_player.play()
 
 
+func _on_name_changed(new_text: String) -> void:
+	ScoreManager.set_player_name(new_text)
+
+
 func _on_play_pressed() -> void:
+	# Ensure the latest typed name is saved before launching
+	if name_input:
+		ScoreManager.set_player_name(name_input.text)
+
 	# Glitch burst on the CRT overlay for a dramatic transition
 	if crt_overlay and crt_overlay.material:
 		crt_overlay.material.set_shader_parameter("glitch_chance", 0.85)
@@ -48,9 +82,29 @@ func _on_play_pressed() -> void:
 		var tw := create_tween()
 		tw.tween_property(music_player, "volume_db", -80.0, 0.3)
 		tw.tween_callback(music_player.stop)
-	# Small delay to let the glitch + fade complete, then switch scenes
+
 	await get_tree().create_timer(0.35).timeout
 	get_tree().change_scene_to_file("res://ui/loading_screen.tscn")
+
+
+func _on_scoreboard_pressed() -> void:
+	if not _scoreboard_modal:
+		_scoreboard_modal = UIModals.build_scoreboard_modal(self)
+		if crt_overlay:
+			move_child(_scoreboard_modal, crt_overlay.get_index())
+	else:
+		UIModals.refresh_scoreboard_data(_scoreboard_modal)
+	_scoreboard_modal.visible = true
+
+
+func _on_credits_pressed() -> void:
+	if not _credits_modal:
+		_credits_modal = UIModals.build_credits_modal(self)
+		if crt_overlay:
+			move_child(_credits_modal, crt_overlay.get_index())
+	else:
+		UIModals.refresh_credits_player(_credits_modal)
+	_credits_modal.visible = true
 
 
 func _on_quit_pressed() -> void:
@@ -58,7 +112,6 @@ func _on_quit_pressed() -> void:
 
 
 func _on_music_finished() -> void:
-	# Loop the background music smoothly
 	if music_player:
 		music_player.play()
 
