@@ -69,13 +69,14 @@ func _on_play_pressed() -> void:
 	if name_input:
 		ScoreManager.set_player_name(name_input.text)
 
-	# Glitch burst on the CRT overlay for a dramatic transition
+	# CRT power surge & sweep acceleration on launch
 	if crt_overlay and crt_overlay.material:
-		crt_overlay.material.set_shader_parameter("glitch_chance", 0.85)
-		crt_overlay.material.set_shader_parameter("glitch_strength", 0.15)
-		crt_overlay.material.set_shader_parameter("noise_strength", 0.40)
-		crt_overlay.material.set_shader_parameter("burst_chance", 0.90)
 		crt_overlay.material.set_shader_parameter("intensity", 2.0)
+		crt_overlay.material.set_shader_parameter("sweep_speed", 0.6)
+		crt_overlay.material.set_shader_parameter("sweep_brightness", 0.22)
+		crt_overlay.material.set_shader_parameter("sweep_distort", 0.006)
+		crt_overlay.material.set_shader_parameter("noise_strength", 0.10)
+		crt_overlay.material.set_shader_parameter("flicker", 0.06)
 
 	# Fade out menu music before transitioning so it doesn't bleed into the loading screen
 	if music_player and music_player.playing:

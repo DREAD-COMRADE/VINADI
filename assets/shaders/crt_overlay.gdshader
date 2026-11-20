@@ -4,53 +4,44 @@ render_mode unshaded;
 uniform sampler2D screen_tex : hint_screen_texture, repeat_disable, filter_linear;
 
 group_uniforms Master;
-uniform float speed : hint_range(0.1, 5.0) = 2.0;
+uniform float speed : hint_range(0.1, 3.0) = 0.6;
 uniform float intensity : hint_range(0.0, 2.0) = 1.0;
 
 group_uniforms Shape;
-uniform float curvature : hint_range(0.0, 0.5) = 0.12;
-uniform float vignette : hint_range(0.0, 1.0) = 0.45;
+uniform float curvature : hint_range(0.0, 0.5) = 0.06;
+uniform float vignette : hint_range(0.0, 1.0) = 0.35;
 
 group_uniforms Glass;
 uniform float bulge : hint_range(0.0, 3.0) = 1.2;
-uniform float bulge_shade : hint_range(0.0, 1.0) = 0.5;
-uniform float glare_strength : hint_range(0.0, 1.0) = 0.2;
-uniform float glare_sharpness : hint_range(4.0, 128.0) = 40.0;
+uniform float bulge_shade : hint_range(0.0, 1.0) = 0.35;
+uniform float glare_strength : hint_range(0.0, 1.0) = 0.12;
+uniform float glare_sharpness : hint_range(4.0, 128.0) = 50.0;
 uniform vec3 light_dir = vec3(-0.35, -0.45, 0.8);
 
 group_uniforms Color;
-uniform float chroma : hint_range(0.0, 0.02) = 0.004;
-uniform float bleed : hint_range(0.0, 0.01) = 0.003;
-uniform float brightness : hint_range(0.5, 2.0) = 1.1;
+uniform float chroma : hint_range(0.0, 0.01) = 0.0012;
+uniform float brightness : hint_range(0.5, 2.0) = 1.08;
 uniform float saturation : hint_range(0.0, 2.0) = 1.0;
-uniform vec3 tint : source_color = vec3(0.92, 1.0, 0.95);
+uniform vec3 tint : source_color = vec3(0.95, 1.0, 0.97);
 
 group_uniforms Scanlines;
-uniform float scanline_strength : hint_range(0.0, 1.0) = 0.25;
+uniform float scanline_strength : hint_range(0.0, 1.0) = 0.12;
 uniform float scanline_density : hint_range(100.0, 1080.0) = 540.0;
-uniform float scanline_crawl : hint_range(0.0, 10.0) = 1.5;
-uniform float mask_strength : hint_range(0.0, 1.0) = 0.12;
+uniform float scanline_crawl : hint_range(0.0, 5.0) = 0.4;
+uniform float mask_strength : hint_range(0.0, 1.0) = 0.06;
+
+group_uniforms Sweep;
+uniform float sweep_direction : hint_range(-1.0, 1.0) = 1.0; // >= 0 top to bottom, < 0 bottom to top
+uniform float sweep_speed : hint_range(0.0, 1.0) = 0.12;
+uniform float sweep_width : hint_range(0.02, 0.5) = 0.18;
+uniform float sweep_brightness : hint_range(0.0, 0.3) = 0.06;
+uniform float sweep_distort : hint_range(0.0, 0.01) = 0.0012;
+uniform float hum : hint_range(0.0, 0.2) = 0.02;
 
 group_uniforms Noise;
-uniform float noise_strength : hint_range(0.0, 0.5) = 0.12;
-uniform float noise_fps : hint_range(1.0, 60.0) = 30.0;
-uniform float streak_chance : hint_range(0.0, 0.2) = 0.02;
-uniform float streak_strength : hint_range(0.0, 1.0) = 0.5;
-uniform float flicker : hint_range(0.0, 0.3) = 0.06;
-uniform float hum : hint_range(0.0, 0.3) = 0.06;
-
-group_uniforms Glitch;
-uniform float glitch_strength : hint_range(0.0, 0.2) = 0.05;
-uniform float glitch_chance : hint_range(0.0, 1.0) = 0.08;
-uniform float glitch_blocks : hint_range(4.0, 80.0) = 30.0;
-uniform float glitch_fps : hint_range(1.0, 40.0) = 18.0;
-uniform float wobble : hint_range(0.0, 0.01) = 0.0025;
-uniform float roll_speed : hint_range(0.0, 1.0) = 0.25;
-uniform float roll_strength : hint_range(0.0, 0.1) = 0.02;
-
-group_uniforms Burst;
-uniform float burst_rate : hint_range(0.1, 5.0) = 1.2;
-uniform float burst_chance : hint_range(0.0, 1.0) = 0.25;
+uniform float noise_strength : hint_range(0.0, 0.2) = 0.035;
+uniform float noise_fps : hint_range(1.0, 60.0) = 20.0;
+uniform float flicker : hint_range(0.0, 0.1) = 0.012;
 
 float hash11(float p) {
 	p = fract(p * 0.1031);
@@ -68,54 +59,32 @@ float hash12(vec2 p) {
 void fragment() {
 	vec2 uv = SCREEN_UV;
 
-	// Barrel curvature
+	// Gentle barrel curvature
 	vec2 cc = uv - 0.5;
 	uv = 0.5 + cc * (1.0 + dot(cc, cc) * curvature * 2.0);
-	vec2 uv_screen = uv; // undistorted by glitch, used for the edge mask
+	vec2 uv_screen = uv;
 
 	float t = TIME * speed;
-	float gt = floor(t * glitch_fps);
-	float nt = floor(t * noise_fps);
+	float nt = floor(TIME * noise_fps);
 
-	// Random burst events: everything gets nastier for a moment
-	float bt = floor(t * burst_rate);
-	float bi = step(1.0 - burst_chance, hash11(bt + 7.0)) * (0.5 + 0.5 * hash11(bt + 13.0)) * intensity;
+	// Slow sweep band (top to bottom or bottom to top)
+	float dir = sweep_direction >= 0.0 ? 1.0 : -1.0;
+	float y = dir > 0.0 ? uv.y : 1.0 - uv.y;
+	float d = fract(y - t * sweep_speed * dir * dir + 0.5) - 0.5;
+	float band = 1.0 - smoothstep(0.0, sweep_width, abs(d));
+	band *= band;
 
-	// Vertical jitter / hold loss
-	uv.y += (hash11(gt + 3.0) - 0.5) * 0.03 * bi;
+	// Tiny horizontal ripple inside the band only
+	uv.x += sin(uv.y * 220.0) * sweep_distort * band * intensity;
 
-	// Fast wobble
-	uv.x += (sin(uv.y * 35.0 + t * 6.0) + 0.5 * sin(uv.y * 90.0 - t * 11.0)) * wobble * intensity;
-
-	// VHS tracking bar (rolls up the screen, tears rows inside it)
-	float roll = fract(uv.y - t * roll_speed);
-	float bar = smoothstep(0.0, 0.05, roll) * (1.0 - smoothstep(0.05, 0.18, roll));
-	float row = floor(uv.y * 240.0);
-	uv.x += bar * (roll_strength + (hash12(vec2(row, gt)) - 0.5) * roll_strength * 2.0) * intensity;
-
-	// Fine band glitch
-	float band = floor(uv.y * glitch_blocks);
-	float g1 = step(1.0 - glitch_chance - bi * 0.3, hash12(vec2(band, gt)));
-	float shift = (hash12(vec2(band, gt + 17.0)) - 0.5) * glitch_strength * g1 * (1.0 + bi * 3.0);
-
-	// Big block tears
-	float big = floor(uv.y * 6.0);
-	float g2 = step(1.0 - glitch_chance * 0.5 - bi * 0.4, hash12(vec2(big, gt + 41.0)));
-	shift += (hash12(vec2(big, gt + 53.0)) - 0.5) * glitch_strength * 3.0 * g2;
-	uv.x += shift * intensity;
-
-	// Chromatic aberration (edges, glitches, bar, bursts)
-	float ca = chroma * (1.0 + dot(cc, cc) * 4.0) + abs(shift) * 0.6 + bi * 0.01 + bar * chroma * 2.0;
+	// Chromatic aberration (mostly at the edges)
+	float ca = chroma * (1.0 + dot(cc, cc) * 4.0) * intensity;
 	vec3 col;
 	col.r = texture(screen_tex, uv + vec2(ca, 0.0)).r;
 	col.g = texture(screen_tex, uv).g;
 	col.b = texture(screen_tex, uv - vec2(ca, 0.0)).b;
 
-	// Horizontal color bleed (VHS smear)
-	vec3 bl = texture(screen_tex, uv - vec2(bleed * (1.0 + bar * 2.0), 0.0)).rgb;
-	col = mix(col, bl, 0.35);
-
-	// Scanlines (crawling)
+	// Soft scanlines with slow crawl
 	float sl = 0.5 + 0.5 * sin(uv.y * scanline_density * 6.28318 + t * scanline_crawl);
 	col *= 1.0 - scanline_strength * sl;
 
@@ -124,18 +93,16 @@ void fragment() {
 	vec3 mask = vec3(step(px, 1.0), step(1.0, px) * step(px, 2.0), step(2.0, px));
 	col *= mix(vec3(1.0), 0.6 + mask * 0.8, mask_strength);
 
-	// Static noise (heavier in glitches, bar, and bursts)
+	// Subtle noise (slightly stronger inside the sweep)
 	float n_val = hash12(FRAGCOORD.xy + nt * 37.0) - 0.5;
-	col += n_val * noise_strength * intensity * (1.0 + g1 * 4.0 + bar * 3.0 + bi * 4.0);
+	col += n_val * noise_strength * intensity * (1.0 + band);
 
-	// White static streaks
-	float sr = hash12(vec2(floor(uv.y * 180.0), gt + 91.0));
-	float streak = step(1.0 - streak_chance - bi * 0.04, sr) * hash12(vec2(floor(uv.x * 40.0), gt));
-	col += streak * streak_strength * intensity;
+	// Sweep glow + slow hum bar
+	col += band * sweep_brightness * intensity;
+	col *= 1.0 + sin((uv.y - t * 0.1) * 6.28318) * hum * intensity;
 
-	// Flicker + power hum bar
-	col *= 1.0 + (hash11(nt + 5.0) - 0.5) * flicker * (1.0 + bi * 3.0);
-	col *= 1.0 + sin((uv.y - t * 0.3) * 6.28318) * hum;
+	// Light flicker
+	col *= 1.0 + (hash11(nt + 5.0) - 0.5) * flicker * intensity;
 
 	// Color grade
 	float l = dot(col, vec3(0.299, 0.587, 0.114));
@@ -145,7 +112,7 @@ void fragment() {
 	float vig = 1.0 - dot(cc, cc) * vignette * 2.5;
 	col *= clamp(vig, 0.0, 1.0);
 
-	// Fake convex glass
+	// Fake convex glass: center high, corners low
 	vec3 nrm = normalize(vec3(cc * bulge, 1.0));
 	vec3 L = normalize(light_dir);
 	float diff = dot(nrm, L) / L.z;
