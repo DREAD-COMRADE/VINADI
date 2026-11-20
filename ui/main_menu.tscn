@@ -56,6 +56,33 @@ corner_radius_bottom_left = 2
 shadow_color = Color(1, 1, 1, 0.34901962)
 shadow_size = 8
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+shader = ExtResource("5_crt")
+shader_parameter/curvature = 0.15
+shader_parameter/vignette = 0.45
+shader_parameter/bulge = 1.2
+shader_parameter/bulge_shade = 0.5
+shader_parameter/glare_strength = 0.25
+shader_parameter/glare_sharpness = 40.0
+shader_parameter/light_dir = Vector3(-0.35, -0.45, 0.8)
+shader_parameter/chroma = 0.0025
+shader_parameter/brightness = 1.1
+shader_parameter/saturation = 1.0
+shader_parameter/tint = Color(0.92, 1.0, 0.95, 1.0)
+shader_parameter/scanline_strength = 0.25
+shader_parameter/scanline_density = 540.0
+shader_parameter/mask_strength = 0.12
+shader_parameter/noise_strength = 0.08
+shader_parameter/noise_fps = 24.0
+shader_parameter/flicker = 0.03
+shader_parameter/glitch_strength = 0.04
+shader_parameter/glitch_chance = 0.06
+shader_parameter/glitch_blocks = 28.0
+shader_parameter/glitch_fps = 12.0
+shader_parameter/wobble = 0.0015
+shader_parameter/roll_speed = 0.12
+shader_parameter/roll_strength = 0.012
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_focus"]
 draw_center = false
 border_width_left = 2
@@ -187,33 +214,6 @@ unique_name_in_owner = true
 stream = ExtResource("4_rmr83")
 volume_db = -4.0
 autoplay = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
-shader = ExtResource("5_crt")
-shader_parameter/curvature = 0.15
-shader_parameter/vignette = 0.45
-shader_parameter/bulge = 1.2
-shader_parameter/bulge_shade = 0.5
-shader_parameter/glare_strength = 0.25
-shader_parameter/glare_sharpness = 40.0
-shader_parameter/light_dir = Vector3(-0.35, -0.45, 0.8)
-shader_parameter/chroma = 0.0025
-shader_parameter/brightness = 1.1
-shader_parameter/saturation = 1.0
-shader_parameter/tint = Color(0.92, 1.0, 0.95, 1.0)
-shader_parameter/scanline_strength = 0.25
-shader_parameter/scanline_density = 540.0
-shader_parameter/mask_strength = 0.12
-shader_parameter/noise_strength = 0.08
-shader_parameter/noise_fps = 24.0
-shader_parameter/flicker = 0.03
-shader_parameter/glitch_strength = 0.04
-shader_parameter/glitch_chance = 0.06
-shader_parameter/glitch_blocks = 28.0
-shader_parameter/glitch_fps = 12.0
-shader_parameter/wobble = 0.0015
-shader_parameter/roll_speed = 0.12
-shader_parameter/roll_strength = 0.012
 
 [node name="CRTOverlay" type="ColorRect" parent="." unique_id=3141592653]
 unique_name_in_owner = true
