@@ -3,7 +3,8 @@
 [ext_resource type="Script" uid="uid://dg2j2toslqfxr" path="res://ui/main_menu.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cho5iop2lsgjc" path="res://assets/UI/trial_2.png" id="2_rmr83"]
 [ext_resource type="FontFile" uid="uid://c3rwer21tqist" path="res://fonts/Rajdhani-SemiBold.ttf" id="4_font"]
-[ext_resource type="AudioStream" uid="uid://by7ciffllx0yc" path="res://assets/VINADI_theme.ogg" id="5_music"]
+[ext_resource type="AudioStream" uid="uid://ywisrq778qr7" path="res://assets/audio/Dark Industrial Techno 135bpm (mp3cut.net).ogg" id="4_rmr83"]
+[ext_resource type="Shader" path="res://assets/shaders/crt_overlay.gdshader" id="5_crt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
 content_margin_left = 20.0
@@ -183,6 +184,45 @@ text = "எறுழுரு  studios"
 
 [node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=1921409992]
 unique_name_in_owner = true
-stream = ExtResource("5_music")
+stream = ExtResource("4_rmr83")
 volume_db = -4.0
 autoplay = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+shader = ExtResource("5_crt")
+shader_parameter/curvature = 0.15
+shader_parameter/vignette = 0.45
+shader_parameter/bulge = 1.2
+shader_parameter/bulge_shade = 0.5
+shader_parameter/glare_strength = 0.25
+shader_parameter/glare_sharpness = 40.0
+shader_parameter/light_dir = Vector3(-0.35, -0.45, 0.8)
+shader_parameter/chroma = 0.0025
+shader_parameter/brightness = 1.1
+shader_parameter/saturation = 1.0
+shader_parameter/tint = Color(0.92, 1.0, 0.95, 1.0)
+shader_parameter/scanline_strength = 0.25
+shader_parameter/scanline_density = 540.0
+shader_parameter/mask_strength = 0.12
+shader_parameter/noise_strength = 0.08
+shader_parameter/noise_fps = 24.0
+shader_parameter/flicker = 0.03
+shader_parameter/glitch_strength = 0.04
+shader_parameter/glitch_chance = 0.06
+shader_parameter/glitch_blocks = 28.0
+shader_parameter/glitch_fps = 12.0
+shader_parameter/wobble = 0.0015
+shader_parameter/roll_speed = 0.12
+shader_parameter/roll_strength = 0.012
+
+[node name="CRTOverlay" type="ColorRect" parent="." unique_id=3141592653]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0)
+mouse_filter = 2
+material = SubResource("ShaderMaterial_crt")

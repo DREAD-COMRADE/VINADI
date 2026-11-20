@@ -4,11 +4,13 @@ extends Control
 ## VINADI — MAIN MENU CONTROLLER
 ## Displays title, backdrop, gas mask emblem, and sci-fi interactive buttons.
 ## Plays ambient theme music on loop.
+## CRT overlay shader covers all UI for a retro industrial monitor feel.
 ## ==============================================================================
 
 @onready var play_button: Button = %PlayButton
 @onready var quit_button: Button = %QuitButton
 @onready var music_player: AudioStreamPlayer = %MusicPlayer
+@onready var crt_overlay: ColorRect = %CRTOverlay
 
 
 func _ready() -> void:
@@ -33,12 +35,18 @@ func _ready() -> void:
 
 
 func _on_play_pressed() -> void:
+	# Glitch burst on the CRT overlay for a dramatic transition
+	if crt_overlay and crt_overlay.material:
+		crt_overlay.material.set_shader_parameter("glitch_chance", 0.75)
+		crt_overlay.material.set_shader_parameter("glitch_strength", 0.12)
+		crt_overlay.material.set_shader_parameter("noise_strength", 0.35)
+
 	# Fade out menu music before transitioning so it doesn't bleed into the loading screen
 	if music_player and music_player.playing:
 		var tw := create_tween()
 		tw.tween_property(music_player, "volume_db", -80.0, 0.3)
 		tw.tween_callback(music_player.stop)
-	# Small delay to let the fade complete, then switch scenes
+	# Small delay to let the glitch + fade complete, then switch scenes
 	await get_tree().create_timer(0.35).timeout
 	get_tree().change_scene_to_file("res://ui/loading_screen.tscn")
 
