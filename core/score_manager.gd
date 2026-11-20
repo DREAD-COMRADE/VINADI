@@ -36,6 +36,7 @@ var _submit_http: HTTPRequest = null
 
 func _ready() -> void:
 	_init_http_nodes()
+	configure_dreamlo("6b0075668f40c125b076169c", "UFPs4cIP9EOoNlHZy39gYgszvt3bF9-kiCLhYkBE8mtw")
 	load_profile()
 	load_scores()
 
@@ -318,9 +319,15 @@ func _on_fetch_request_completed(result: int, response_code: int, _headers: Pack
 				for item in entries:
 					if item is Dictionary:
 						var tag: String = clean_tag(str(item.get("name", "OPR")))
-						var score_val: float = float(item.get("score", 0.0))
-						# In dreamlo, time can be sent as centiseconds or seconds
-						var final_time: float = score_val / 100.0 if score_val > 100.0 else score_val
+						var final_time: float = 0.0
+						if item.has("text") and not str(item["text"]).strip_edges().is_empty():
+							final_time = float(item["text"])
+						elif item.has("score"):
+							var s_val: float = float(item["score"])
+							if s_val > 10000.0:
+								final_time = maxf(0.01, 1000.0 - (s_val / 100.0))
+							else:
+								final_time = s_val / 100.0 if s_val > 100.0 else s_val
 						new_scores.append({
 							"name": tag,
 							"time_seconds": snappedf(final_time, 0.01),
@@ -357,18 +364,19 @@ func submit_score_online(p_name: String, time_seconds: float) -> void:
 		return
 
 	var safe_name := clean_tag(p_name).uri_encode()
-	var url: String = ""
+	var headers := ["User-Agent: VINADI-Godot-Client"]
 
 	if backend_type == BackendType.DREAMLO:
-		# In Dreamlo, submit as centiseconds integer (e.g. 17.86s -> 1786)
-		var centiseconds: int = int(round(time_seconds * 100.0))
-		var seconds: int = int(round(time_seconds))
-		url = "%s/%s/add/%s/%d/%d" % [custom_api_base_url, leaderboard_secret_key, safe_name, centiseconds, seconds]
+		# Invert time into score so Dreamlo's duplicate replace algorithm automatically
+		# keeps the FASTER time (higher score). Text field stores the exact readable seconds.
+		var score_val: int = int(round(maxf(0.0, 1000.0 - time_seconds) * 100.0))
+		var sec_int: int = int(round(time_seconds))
+		var text_str := ("%.2f" % time_seconds).uri_encode()
+		var url := "%s/%s/add/%s/%d/%d/%s" % [custom_api_base_url, leaderboard_secret_key, safe_name, score_val, sec_int, text_str]
+		_submit_http.request(url, headers, HTTPClient.METHOD_GET)
 	else:
-		url = "%s/%s/add/%s/%.2f" % [custom_api_base_url, leaderboard_secret_key, safe_name, time_seconds]
-
-	var headers := ["User-Agent: VINADI-Godot-Client"]
-	_submit_http.request(url, headers, HTTPClient.METHOD_POST)
+		var url := "%s/%s/add/%s/%.2f" % [custom_api_base_url, leaderboard_secret_key, safe_name, time_seconds]
+		_submit_http.request(url, headers, HTTPClient.METHOD_POST)
 
 
 func _on_submit_request_completed(_result: int, _response_code: int, _headers: PackedStringArray, _body: PackedByteArray) -> void:
