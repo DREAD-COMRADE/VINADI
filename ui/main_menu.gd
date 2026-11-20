@@ -37,9 +37,11 @@ func _ready() -> void:
 func _on_play_pressed() -> void:
 	# Glitch burst on the CRT overlay for a dramatic transition
 	if crt_overlay and crt_overlay.material:
-		crt_overlay.material.set_shader_parameter("glitch_chance", 0.75)
-		crt_overlay.material.set_shader_parameter("glitch_strength", 0.12)
-		crt_overlay.material.set_shader_parameter("noise_strength", 0.35)
+		crt_overlay.material.set_shader_parameter("glitch_chance", 0.85)
+		crt_overlay.material.set_shader_parameter("glitch_strength", 0.15)
+		crt_overlay.material.set_shader_parameter("noise_strength", 0.40)
+		crt_overlay.material.set_shader_parameter("burst_chance", 0.90)
+		crt_overlay.material.set_shader_parameter("intensity", 2.0)
 
 	# Fade out menu music before transitioning so it doesn't bleed into the loading screen
 	if music_player and music_player.playing:
