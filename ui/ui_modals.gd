@@ -155,6 +155,32 @@ static func refresh_scoreboard_data(overlay: Control) -> void:
 	var scores: Array[Dictionary] = ScoreManager.get_scores()
 	var current_player: String = ScoreManager.get_player_name()
 
+	if scores.is_empty():
+		var empty_box := VBoxContainer.new()
+		empty_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		empty_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		empty_box.alignment = BoxContainer.ALIGNMENT_CENTER
+		empty_box.add_theme_constant_override("separation", 8)
+
+		var empty_lbl := Label.new()
+		empty_lbl.text = "NO EVACUATION RECORDS LOGGED"
+		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		empty_lbl.add_theme_font_size_override("font_size", 18)
+		empty_lbl.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9, 1.0))
+		if font: empty_lbl.add_theme_font_override("font", font)
+		empty_box.add_child(empty_lbl)
+
+		var hint_lbl := Label.new()
+		hint_lbl.text = "ENTER YOUR NAME ON THE MAIN MENU AND EVACUATE TO SET A TIME."
+		hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint_lbl.add_theme_font_size_override("font_size", 14)
+		hint_lbl.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6, 1.0))
+		if font: hint_lbl.add_theme_font_override("font", font)
+		empty_box.add_child(hint_lbl)
+
+		list_vbox.add_child(empty_box)
+		return
+
 	var rank_idx: int = 1
 	for entry in scores:
 		var row := HBoxContainer.new()
@@ -345,6 +371,8 @@ static func refresh_credits_player_box(player_box: VBoxContainer, font: FontFile
 	player_box.add_child(cat_lbl)
 
 	var p_name: String = ScoreManager.get_player_name()
+	if p_name.strip_edges().is_empty():
+		p_name = "OPERATIVE"
 
 	var tribute_lbl := Label.new()
 	tribute_lbl.text = "Operative: %s, for braving airborne contamination and executing emergency evacuation protocols" % p_name

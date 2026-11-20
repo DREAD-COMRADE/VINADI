@@ -32,6 +32,7 @@ func _ready() -> void:
 	if name_input:
 		var current_name: String = ScoreManager.get_player_name()
 		name_input.text = current_name
+		name_input.placeholder_text = "ENTER YOUR NAME"
 		name_input.text_changed.connect(_on_name_changed)
 		name_input.text_submitted.connect(func(_new_text: String): play_button.grab_focus())
 

@@ -14,7 +14,8 @@ signal online_sync_completed(success: bool, is_online: bool)
 
 const PROFILE_FILE: String = "user://player_profile.json"
 const SCOREBOARD_FILE: String = "user://scoreboard.json"
-const DEFAULT_NAME: String = "OPERATIVE"
+const DEFAULT_NAME: String = ""
+const FALLBACK_NAME: String = "OPERATIVE"
 
 # ── Online Leaderboard Configuration ──────────────────────────────────────────
 # Set your keys from https://danqzq.itch.io/leaderboard-creator or your custom backend
@@ -23,7 +24,7 @@ var leaderboard_public_key: String = ""
 var leaderboard_secret_key: String = ""
 var custom_api_base_url: String = "https://leaderboard.danq.me/api/v1"
 
-var player_name: String = DEFAULT_NAME
+var player_name: String = ""
 var _cached_scores: Array[Dictionary] = []
 var _is_fetching_online: bool = false
 var _fetch_http: HTTPRequest = null
@@ -54,22 +55,25 @@ func _init_http_nodes() -> void:
 
 func set_player_name(new_name: String) -> void:
 	var trimmed := new_name.strip_edges()
-	if trimmed.is_empty():
-		player_name = DEFAULT_NAME
-	else:
-		player_name = trimmed.substr(0, 20).to_upper()
+	player_name = trimmed.substr(0, 20).to_upper()
 	save_profile()
 
 
 func get_player_name() -> String:
-	if player_name.strip_edges().is_empty():
-		return DEFAULT_NAME
 	return player_name
 
 
+## Returns player name or fallback "OPERATIVE" if empty (used when submitting records)
+func get_effective_player_name() -> String:
+	var trimmed := player_name.strip_edges()
+	if trimmed.is_empty():
+		return FALLBACK_NAME
+	return trimmed
+
+
 func load_profile() -> void:
+	player_name = ""
 	if not FileAccess.file_exists(PROFILE_FILE):
-		player_name = DEFAULT_NAME
 		return
 	var file := FileAccess.open(PROFILE_FILE, FileAccess.READ)
 	if not file:
@@ -79,8 +83,7 @@ func load_profile() -> void:
 
 	var data = JSON.parse_string(json_str)
 	if data is Dictionary and data.has("name"):
-		var n: String = str(data["name"]).strip_edges()
-		player_name = n if not n.is_empty() else DEFAULT_NAME
+		player_name = str(data["name"]).strip_edges()
 
 
 func save_profile() -> void:
@@ -98,13 +101,12 @@ func save_profile() -> void:
 # ── Scoreboard Management ─────────────────────────────────────────────────────
 
 func load_scores() -> Array[Dictionary]:
+	_cached_scores.clear()
 	if not FileAccess.file_exists(SCOREBOARD_FILE):
-		_init_default_scores()
 		return _cached_scores
 
 	var file := FileAccess.open(SCOREBOARD_FILE, FileAccess.READ)
 	if not file:
-		_init_default_scores()
 		return _cached_scores
 
 	var json_str := file.get_as_text()
@@ -112,33 +114,12 @@ func load_scores() -> Array[Dictionary]:
 
 	var parsed = JSON.parse_string(json_str)
 	if parsed is Array:
-		_cached_scores.clear()
 		for item in parsed:
 			if item is Dictionary and item.has("time_seconds"):
 				_cached_scores.append(item)
 		_sort_scores()
-	else:
-		_init_default_scores()
 
 	return _cached_scores
-
-
-func _init_default_scores() -> void:
-	_cached_scores = [
-		{
-			"name": "DREADCOMRADE",
-			"time_seconds": 15.42,
-			"status": "DECONTAMINATED",
-			"date": "DEV BENCHMARK"
-		},
-		{
-			"name": "OPERATIVE-07",
-			"time_seconds": 18.20,
-			"status": "DECONTAMINATED",
-			"date": "SURVIVOR RECORD"
-		}
-	]
-	save_scores()
 
 
 func save_scores() -> void:
@@ -151,8 +132,9 @@ func save_scores() -> void:
 
 ## Saves a completed evacuation run and triggers online upload if configured.
 func save_score(time_seconds: float, status: String = "DECONTAMINATED") -> Dictionary:
+	var entry_name: String = get_effective_player_name()
 	var entry := {
-		"name": get_player_name(),
+		"name": entry_name,
 		"time_seconds": snappedf(time_seconds, 0.01),
 		"status": status,
 		"date": Time.get_date_string_from_system()
