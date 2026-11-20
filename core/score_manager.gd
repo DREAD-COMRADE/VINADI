@@ -15,10 +15,12 @@ signal online_sync_completed(success: bool, is_online: bool)
 const PROFILE_FILE: String = "user://player_profile.json"
 const SCOREBOARD_FILE: String = "user://scoreboard.json"
 const DEFAULT_NAME: String = ""
-const FALLBACK_NAME: String = "OPERATIVE"
+const FALLBACK_NAME: String = "OPR"
+
+enum BackendType { NONE, LEADERBOARD_CREATOR, DREAMLO }
+var backend_type: BackendType = BackendType.NONE
 
 # ── Online Leaderboard Configuration ──────────────────────────────────────────
-# Set your keys from https://danqzq.itch.io/leaderboard-creator or your custom backend
 var online_enabled: bool = false
 var leaderboard_public_key: String = ""
 var leaderboard_secret_key: String = ""
@@ -52,13 +54,22 @@ func _init_http_nodes() -> void:
 	_submit_http.request_completed.connect(_on_submit_request_completed)
 
 
-# ── Player Profile ────────────────────────────────────────────────────────────
+# ── Player Profile (3-Letter Arcade Operative Tag) ───────────────────────────
+
+static func clean_tag(raw: String) -> String:
+	var clean := ""
+	for c in raw.to_upper():
+		if (c >= "A" and c <= "Z") or (c >= "0" and c <= "9"):
+			clean += c
+			if clean.length() == 3:
+				break
+	return clean
+
 
 func set_player_name(new_name: String) -> void:
 	if is_locked and not player_name.is_empty():
 		return
-	var trimmed := new_name.strip_edges()
-	player_name = trimmed.substr(0, 20).to_upper()
+	player_name = clean_tag(new_name)
 	save_profile()
 
 
@@ -67,11 +78,11 @@ func get_player_name() -> String:
 
 
 func is_profile_locked() -> bool:
-	return is_locked and not player_name.strip_edges().is_empty()
+	return is_locked and player_name.length() == 3
 
 
 func lock_profile() -> void:
-	if not player_name.strip_edges().is_empty():
+	if player_name.length() == 3:
 		is_locked = true
 		save_profile()
 
@@ -82,12 +93,12 @@ func reset_profile() -> void:
 	save_profile()
 
 
-## Returns player name or fallback "OPERATIVE" if empty (used when submitting records)
+## Returns player 3-letter tag or fallback "OPR" if empty (used when submitting records)
 func get_effective_player_name() -> String:
-	var trimmed := player_name.strip_edges()
-	if trimmed.is_empty():
-		return FALLBACK_NAME
-	return trimmed
+	var tag := clean_tag(player_name)
+	if tag.length() == 3:
+		return tag
+	return FALLBACK_NAME
 
 
 func load_profile() -> void:
@@ -104,7 +115,7 @@ func load_profile() -> void:
 	var data = JSON.parse_string(json_str)
 	if data is Dictionary:
 		if data.has("name"):
-			player_name = str(data["name"]).strip_edges()
+			player_name = clean_tag(str(data["name"]))
 		if data.has("locked"):
 			is_locked = bool(data["locked"])
 
@@ -228,18 +239,35 @@ func _sort_scores() -> void:
 	)
 
 
-# ── Online Leaderboard REST API ───────────────────────────────────────────────
+# ── Online Leaderboard REST API (Dreamlo & Leaderboard Creator) ───────────────
 
 func is_online_configured() -> bool:
 	return online_enabled and not leaderboard_public_key.is_empty() and not leaderboard_secret_key.is_empty()
 
 
-func configure_online(public_code: String, secret_code: String, base_url: String = "") -> void:
+func configure_leaderboard_creator(public_code: String, secret_code: String) -> void:
+	backend_type = BackendType.LEADERBOARD_CREATOR
 	leaderboard_public_key = public_code.strip_edges()
 	leaderboard_secret_key = secret_code.strip_edges()
-	if not base_url.is_empty():
-		custom_api_base_url = base_url.strip_edges()
+	custom_api_base_url = "https://leaderboard.danq.me/api/v1"
 	online_enabled = not leaderboard_public_key.is_empty() and not leaderboard_secret_key.is_empty()
+
+
+func configure_dreamlo(public_code: String, private_code: String) -> void:
+	backend_type = BackendType.DREAMLO
+	leaderboard_public_key = public_code.strip_edges()
+	leaderboard_secret_key = private_code.strip_edges()
+	custom_api_base_url = "http://dreamlo.com/lb"
+	online_enabled = not leaderboard_public_key.is_empty() and not leaderboard_secret_key.is_empty()
+
+
+func configure_online(public_code: String, secret_code: String, base_url: String = "") -> void:
+	if base_url.contains("dreamlo"):
+		configure_dreamlo(public_code, secret_code)
+	else:
+		configure_leaderboard_creator(public_code, secret_code)
+		if not base_url.is_empty():
+			custom_api_base_url = base_url.strip_edges()
 
 
 ## Fetches global records asynchronously from the online REST service
@@ -252,7 +280,12 @@ func fetch_online_scores() -> void:
 		return
 	_is_fetching_online = true
 
-	var url := "%s/%s/top?limit=15" % [custom_api_base_url, leaderboard_public_key]
+	var url: String = ""
+	if backend_type == BackendType.DREAMLO:
+		url = "%s/%s/json" % [custom_api_base_url, leaderboard_public_key]
+	else:
+		url = "%s/%s/top?limit=15" % [custom_api_base_url, leaderboard_public_key]
+
 	var headers := ["User-Agent: VINADI-Godot-Client", "Accept: application/json"]
 	var err := _fetch_http.request(url, headers, HTTPClient.METHOD_GET)
 	if err != OK:
@@ -268,26 +301,52 @@ func _on_fetch_request_completed(result: int, response_code: int, _headers: Pack
 
 	var text := body.get_string_from_utf8()
 	var parsed = JSON.parse_string(text)
+	var new_scores: Array[Dictionary] = []
 
-	if parsed is Array:
-		var new_scores: Array[Dictionary] = []
+	if backend_type == BackendType.DREAMLO and parsed is Dictionary:
+		# Dreamlo JSON format: {"dreamlo":{"leaderboard":{"entry":[...]}}}
+		if parsed.has("dreamlo") and parsed["dreamlo"] is Dictionary:
+			var lb = parsed["dreamlo"].get("leaderboard", {})
+			if lb is Dictionary and lb.has("entry"):
+				var raw_entries = lb["entry"]
+				var entries: Array = []
+				if raw_entries is Array:
+					entries = raw_entries
+				elif raw_entries is Dictionary:
+					entries = [raw_entries]
+
+				for item in entries:
+					if item is Dictionary:
+						var tag: String = clean_tag(str(item.get("name", "OPR")))
+						var score_val: float = float(item.get("score", 0.0))
+						# In dreamlo, time can be sent as centiseconds or seconds
+						var final_time: float = score_val / 100.0 if score_val > 100.0 else score_val
+						new_scores.append({
+							"name": tag,
+							"time_seconds": snappedf(final_time, 0.01),
+							"status": "DECONTAMINATED",
+							"date": str(item.get("date", "DREAMLO"))
+						})
+	elif parsed is Array:
+		# Leaderboard Creator format: [{"player_name":"...", "score":...}]
 		for item in parsed:
 			if item is Dictionary:
-				var p_name: String = str(item.get("player_name", item.get("name", "OPERATIVE")))
+				var tag: String = clean_tag(str(item.get("player_name", item.get("name", "OPR"))))
 				var p_time: float = float(item.get("score", item.get("time_seconds", 0.0)))
 				new_scores.append({
-					"name": p_name,
+					"name": tag,
 					"time_seconds": snappedf(p_time, 0.01),
 					"status": "DECONTAMINATED",
 					"date": str(item.get("date", "ONLINE RECORD"))
 				})
-		if not new_scores.is_empty():
-			_cached_scores = new_scores
-			_sort_scores()
-			save_scores()
-			scores_updated.emit()
-			online_sync_completed.emit(true, true)
-			return
+
+	if not new_scores.is_empty():
+		_cached_scores = new_scores
+		_sort_scores()
+		save_scores()
+		scores_updated.emit()
+		online_sync_completed.emit(true, true)
+		return
 
 	online_sync_completed.emit(false, false)
 
@@ -297,8 +356,17 @@ func submit_score_online(p_name: String, time_seconds: float) -> void:
 	if not is_online_configured():
 		return
 
-	var safe_name := p_name.uri_encode()
-	var url := "%s/%s/add/%s/%.2f" % [custom_api_base_url, leaderboard_secret_key, safe_name, time_seconds]
+	var safe_name := clean_tag(p_name).uri_encode()
+	var url: String = ""
+
+	if backend_type == BackendType.DREAMLO:
+		# In Dreamlo, submit as centiseconds integer (e.g. 17.86s -> 1786)
+		var centiseconds: int = int(round(time_seconds * 100.0))
+		var seconds: int = int(round(time_seconds))
+		url = "%s/%s/add/%s/%d/%d" % [custom_api_base_url, leaderboard_secret_key, safe_name, centiseconds, seconds]
+	else:
+		url = "%s/%s/add/%s/%.2f" % [custom_api_base_url, leaderboard_secret_key, safe_name, time_seconds]
+
 	var headers := ["User-Agent: VINADI-Godot-Client"]
 	_submit_http.request(url, headers, HTTPClient.METHOD_POST)
 

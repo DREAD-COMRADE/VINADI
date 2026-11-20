@@ -88,7 +88,7 @@ static func build_scoreboard_modal(parent: Node, on_close_callback: Callable = C
 	vbox.add_child(header_hbox)
 
 	var col_rank := Label.new(); col_rank.text = "RANK"; col_rank.custom_minimum_size.x = 60
-	var col_name := Label.new(); col_name.text = "OPERATIVE"; col_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var col_name := Label.new(); col_name.text = "TAG"; col_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var col_time := Label.new(); col_time.text = "TIME"; col_time.custom_minimum_size.x = 110
 	var col_status := Label.new(); col_status.text = "STATUS"; col_status.custom_minimum_size.x = 140
 
@@ -124,11 +124,14 @@ static func build_scoreboard_modal(parent: Node, on_close_callback: Callable = C
 	refresh_scoreboard_data(overlay)
 
 	# Auto-refresh whenever scores update (local or online)
-	if not ScoreManager.scores_updated.is_connected(func(): pass):
-		ScoreManager.scores_updated.connect(func():
-			if is_instance_valid(overlay) and overlay.visible:
-				refresh_scoreboard_data(overlay)
-		)
+	var on_update: Callable = func():
+		if is_instance_valid(overlay) and overlay.visible:
+			refresh_scoreboard_data(overlay)
+	ScoreManager.scores_updated.connect(on_update)
+	overlay.tree_exiting.connect(func():
+		if ScoreManager.scores_updated.is_connected(on_update):
+			ScoreManager.scores_updated.disconnect(on_update)
+	)
 
 	return overlay
 
@@ -171,7 +174,7 @@ static func refresh_scoreboard_data(overlay: Control) -> void:
 		empty_box.add_child(empty_lbl)
 
 		var hint_lbl := Label.new()
-		hint_lbl.text = "ENTER YOUR NAME ON THE MAIN MENU AND EVACUATE TO SET A TIME."
+		hint_lbl.text = "ENTER YOUR 3-LETTER TAG ON THE MAIN MENU AND EVACUATE TO SET A TIME."
 		hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hint_lbl.add_theme_font_size_override("font_size", 14)
 		hint_lbl.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6, 1.0))

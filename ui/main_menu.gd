@@ -62,7 +62,9 @@ func _setup_callsign_and_play() -> void:
 	var current_name: String = ScoreManager.get_player_name()
 	var is_locked: bool = ScoreManager.is_profile_locked()
 
-	name_input.placeholder_text = "ENTER YOUR NAME"
+	name_input.placeholder_text = "[ _ _ _ ]"
+	name_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_input.max_length = 3
 	name_input.text = current_name
 	name_input.text_changed.connect(_on_name_changed)
 	name_input.text_submitted.connect(func(_new_text: String):
@@ -73,11 +75,11 @@ func _setup_callsign_and_play() -> void:
 	if is_locked:
 		name_input.editable = false
 		if callsign_label:
-			callsign_label.text = "OPERATIVE CALLSIGN [REGISTERED]"
+			callsign_label.text = "OPERATIVE TAG: %s [LOCKED]" % current_name
 	else:
 		name_input.editable = true
 		if callsign_label:
-			callsign_label.text = "OPERATIVE CALLSIGN"
+			callsign_label.text = "OPERATIVE TAG (3 LETTERS)"
 
 	_update_play_button_state()
 
@@ -86,7 +88,7 @@ func _update_play_button_state() -> void:
 	if not play_button or not name_input:
 		return
 
-	var is_valid: bool = name_input.text.strip_edges().length() >= 2
+	var is_valid: bool = name_input.text.strip_edges().length() == 3
 	play_button.disabled = not is_valid
 
 	if is_valid:
@@ -96,18 +98,22 @@ func _update_play_button_state() -> void:
 
 
 func _on_name_changed(new_text: String) -> void:
-	ScoreManager.set_player_name(new_text)
+	var clean: String = ScoreManager.clean_tag(new_text)
+	if clean != new_text:
+		name_input.text = clean
+		name_input.caret_column = clean.length()
+	ScoreManager.set_player_name(clean)
 	_update_play_button_state()
 
 
 func _on_play_pressed() -> void:
-	var trimmed_name: String = name_input.text.strip_edges() if name_input else ""
-	if trimmed_name.length() < 2:
+	var trimmed_name: String = ScoreManager.clean_tag(name_input.text if name_input else "")
+	if trimmed_name.length() != 3:
 		if name_input:
 			name_input.grab_focus()
 		return
 
-	# Lock the operative's callsign for this profile so it stays consistent
+	# Lock the operative's 3-letter tag for this profile
 	ScoreManager.set_player_name(trimmed_name)
 	ScoreManager.lock_profile()
 
