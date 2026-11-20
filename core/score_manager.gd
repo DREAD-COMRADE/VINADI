@@ -3,20 +3,51 @@ extends Node
 ## ==============================================================================
 ## VINADI — SCORE & PROFILE MANAGER (AUTOLOAD: ScoreManager)
 ## Manages persistent player callsign, evacuation run times, and leaderboard data.
-## Fully compatible with Windows desktop and Itch.io HTML5 (user:// storage).
+## Fully compatible with:
+##   1. Itch.io HTML5 / WebGL builds (CORS & HTTPS supported)
+##   2. Standalone desktop builds (Windows, macOS, Linux)
+##   3. Offline mode (transparently falls back to persistent local storage)
 ## ==============================================================================
+
+signal scores_updated
+signal online_sync_completed(success: bool, is_online: bool)
 
 const PROFILE_FILE: String = "user://player_profile.json"
 const SCOREBOARD_FILE: String = "user://scoreboard.json"
 const DEFAULT_NAME: String = "OPERATIVE"
 
+# ── Online Leaderboard Configuration ──────────────────────────────────────────
+# Set your keys from https://danqzq.itch.io/leaderboard-creator or your custom backend
+var online_enabled: bool = false
+var leaderboard_public_key: String = ""
+var leaderboard_secret_key: String = ""
+var custom_api_base_url: String = "https://leaderboard.danq.me/api/v1"
+
 var player_name: String = DEFAULT_NAME
 var _cached_scores: Array[Dictionary] = []
+var _is_fetching_online: bool = false
+var _fetch_http: HTTPRequest = null
+var _submit_http: HTTPRequest = null
 
 
 func _ready() -> void:
+	_init_http_nodes()
 	load_profile()
 	load_scores()
+
+
+func _init_http_nodes() -> void:
+	_fetch_http = HTTPRequest.new()
+	_fetch_http.name = "ScoreFetchHTTP"
+	_fetch_http.timeout = 6.0
+	add_child(_fetch_http)
+	_fetch_http.request_completed.connect(_on_fetch_request_completed)
+
+	_submit_http = HTTPRequest.new()
+	_submit_http.name = "ScoreSubmitHTTP"
+	_submit_http.timeout = 6.0
+	add_child(_submit_http)
+	_submit_http.request_completed.connect(_on_submit_request_completed)
 
 
 # ── Player Profile ────────────────────────────────────────────────────────────
@@ -26,7 +57,6 @@ func set_player_name(new_name: String) -> void:
 	if trimmed.is_empty():
 		player_name = DEFAULT_NAME
 	else:
-		# Limit length to 20 chars for UI cleanliness
 		player_name = trimmed.substr(0, 20).to_upper()
 	save_profile()
 
@@ -56,7 +86,6 @@ func load_profile() -> void:
 func save_profile() -> void:
 	var file := FileAccess.open(PROFILE_FILE, FileAccess.WRITE)
 	if not file:
-		push_warning("[ScoreManager] Failed to save profile to: " + PROFILE_FILE)
 		return
 	var data := {
 		"name": player_name,
@@ -66,7 +95,7 @@ func save_profile() -> void:
 	file.close()
 
 
-# ── Scoreboard / Leaderboard ──────────────────────────────────────────────────
+# ── Scoreboard Management ─────────────────────────────────────────────────────
 
 func load_scores() -> Array[Dictionary]:
 	if not FileAccess.file_exists(SCOREBOARD_FILE):
@@ -115,13 +144,12 @@ func _init_default_scores() -> void:
 func save_scores() -> void:
 	var file := FileAccess.open(SCOREBOARD_FILE, FileAccess.WRITE)
 	if not file:
-		push_warning("[ScoreManager] Failed to write scoreboard file: " + SCOREBOARD_FILE)
 		return
 	file.store_string(JSON.stringify(_cached_scores, "\t"))
 	file.close()
 
 
-## Records a completion time in seconds (e.g. 17.86) and returns rank info.
+## Saves a completed evacuation run and triggers online upload if configured.
 func save_score(time_seconds: float, status: String = "DECONTAMINATED") -> Dictionary:
 	var entry := {
 		"name": get_player_name(),
@@ -135,14 +163,18 @@ func save_score(time_seconds: float, status: String = "DECONTAMINATED") -> Dicti
 	_cached_scores.append(entry)
 	_sort_scores()
 
-	# Keep top 15 records
-	if _cached_scores.size() > 15:
-		_cached_scores.resize(15)
+	if _cached_scores.size() > 20:
+		_cached_scores.resize(20)
 
 	save_scores()
+	scores_updated.emit()
 
 	var rank: int = _cached_scores.find(entry) + 1
 	var is_new_best: bool = (rank == 1) or (previous_best <= 0.0) or (time_seconds < previous_best)
+
+	# Submit to global online leaderboard if configured
+	if is_online_configured():
+		submit_score_online(entry["name"], time_seconds)
 
 	return {
 		"entry": entry,
@@ -165,9 +197,89 @@ func get_best_time() -> float:
 
 
 func _sort_scores() -> void:
-	# Sort by lowest time (fastest first for DECONTAMINATED)
 	_cached_scores.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var time_a: float = float(a.get("time_seconds", 999.0))
 		var time_b: float = float(b.get("time_seconds", 999.0))
 		return time_a < time_b
 	)
+
+
+# ── Online Leaderboard REST API ───────────────────────────────────────────────
+
+func is_online_configured() -> bool:
+	return online_enabled and not leaderboard_public_key.is_empty() and not leaderboard_secret_key.is_empty()
+
+
+func configure_online(public_code: String, secret_code: String, base_url: String = "") -> void:
+	leaderboard_public_key = public_code.strip_edges()
+	leaderboard_secret_key = secret_code.strip_edges()
+	if not base_url.is_empty():
+		custom_api_base_url = base_url.strip_edges()
+	online_enabled = not leaderboard_public_key.is_empty() and not leaderboard_secret_key.is_empty()
+
+
+## Fetches global records asynchronously from the online REST service
+func fetch_online_scores() -> void:
+	if not is_online_configured():
+		online_sync_completed.emit(false, false)
+		return
+
+	if _is_fetching_online:
+		return
+	_is_fetching_online = true
+
+	var url := "%s/%s/top?limit=15" % [custom_api_base_url, leaderboard_public_key]
+	var headers := ["User-Agent: VINADI-Godot-Client", "Accept: application/json"]
+	var err := _fetch_http.request(url, headers, HTTPClient.METHOD_GET)
+	if err != OK:
+		_is_fetching_online = false
+		online_sync_completed.emit(false, false)
+
+
+func _on_fetch_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	_is_fetching_online = false
+	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
+		online_sync_completed.emit(false, false)
+		return
+
+	var text := body.get_string_from_utf8()
+	var parsed = JSON.parse_string(text)
+
+	if parsed is Array:
+		var new_scores: Array[Dictionary] = []
+		for item in parsed:
+			if item is Dictionary:
+				var p_name: String = str(item.get("player_name", item.get("name", "OPERATIVE")))
+				var p_time: float = float(item.get("score", item.get("time_seconds", 0.0)))
+				new_scores.append({
+					"name": p_name,
+					"time_seconds": snappedf(p_time, 0.01),
+					"status": "DECONTAMINATED",
+					"date": str(item.get("date", "ONLINE RECORD"))
+				})
+		if not new_scores.is_empty():
+			_cached_scores = new_scores
+			_sort_scores()
+			save_scores()
+			scores_updated.emit()
+			online_sync_completed.emit(true, true)
+			return
+
+	online_sync_completed.emit(false, false)
+
+
+## Submits run time (seconds) to the online REST service
+func submit_score_online(p_name: String, time_seconds: float) -> void:
+	if not is_online_configured():
+		return
+
+	var safe_name := p_name.uri_encode()
+	var url := "%s/%s/add/%s/%.2f" % [custom_api_base_url, leaderboard_secret_key, safe_name, time_seconds]
+	var headers := ["User-Agent: VINADI-Godot-Client"]
+	_submit_http.request(url, headers, HTTPClient.METHOD_POST)
+
+
+func _on_submit_request_completed(_result: int, _response_code: int, _headers: PackedStringArray, _body: PackedByteArray) -> void:
+	# Refresh leaderboard after submission
+	if is_online_configured():
+		fetch_online_scores()

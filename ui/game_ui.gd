@@ -359,7 +359,7 @@ func _build_popups() -> void:
 	_interact_prompt.text = "[ E ]  or  CLICK   DECONTAMINATE"
 	_interact_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_interact_prompt.add_theme_font_size_override("font_size", 24)
-	_interact_prompt.add_theme_color_override("font_color", Color(0.12, 1.0, 0.5, 1.0))
+	_interact_prompt.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
 	_interact_prompt.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
 	_interact_prompt.add_theme_constant_override("shadow_offset_x", 1)
 	_interact_prompt.add_theme_constant_override("shadow_offset_y", 1)
@@ -375,21 +375,21 @@ func _build_popups() -> void:
 	# Pause screen
 	_pause_screen = _build_pause_screen(root, font)
 
-	# Win & Game Over screens
+	# Win & Game Over screens (strictly stark industrial monochrome)
 	_win_screen = _build_end_screen(
 		root, font,
 		"DECONTAMINATED",
 		"You reached the chamber in time.",
-		Color(0.08, 0.92, 0.45),
-		Color(0.0, 0.08, 0.04, 0.92),
+		Color(1.0, 1.0, 1.0),
+		Color(0.02, 0.02, 0.02, 0.94),
 		"PLAY AGAIN"
 	)
 	_game_over_screen = _build_end_screen(
 		root, font,
 		"CONTAMINATED",
 		"You didn't make it to the chamber in time.",
-		Color(0.95, 0.18, 0.18),
-		Color(0.12, 0.02, 0.02, 0.92),
+		Color(0.9, 0.9, 0.9),
+		Color(0.02, 0.02, 0.02, 0.94),
 		"TRY AGAIN"
 	)
 
@@ -403,7 +403,7 @@ func _build_pause_screen(parent: Control, font: FontFile) -> Control:
 
 	var backdrop: ColorRect = ColorRect.new()
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	backdrop.color = Color(0.03, 0.05, 0.08, 0.88)
+	backdrop.color = Color(0.02, 0.02, 0.02, 0.92)
 	overlay.add_child(backdrop)
 
 	var center_container: CenterContainer = CenterContainer.new()
@@ -431,7 +431,7 @@ func _build_pause_screen(parent: Control, font: FontFile) -> Control:
 	sub_lbl.text = "MISSION SUSPENDED"
 	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub_lbl.add_theme_font_size_override("font_size", 18)
-	sub_lbl.add_theme_color_override("font_color", Color(0.72, 0.78, 0.85))
+	sub_lbl.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
 	if font:
 		sub_lbl.add_theme_font_override("font", font)
 	content_box.add_child(sub_lbl)
@@ -512,7 +512,7 @@ func _build_end_screen(
 	sub_lbl.text = subtitle
 	sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub_lbl.add_theme_font_size_override("font_size", 20)
-	sub_lbl.add_theme_color_override("font_color", Color(0.85, 0.88, 0.92))
+	sub_lbl.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
 	if font:
 		sub_lbl.add_theme_font_override("font", font)
 	content_box.add_child(sub_lbl)
@@ -523,7 +523,7 @@ func _build_end_screen(
 		var stats_lbl := Label.new()
 		stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		stats_lbl.add_theme_font_size_override("font_size", 18)
-		stats_lbl.add_theme_color_override("font_color", Color(0.2, 1.0, 0.55))
+		stats_lbl.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9))
 		if font:
 			stats_lbl.add_theme_font_override("font", font)
 		content_box.add_child(stats_lbl)
