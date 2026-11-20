@@ -326,6 +326,11 @@ func _perform_live_frustum_tour() -> void:
 		if d.has_method("reset_door"):
 			d.reset_door()
 
+	var chambers := get_tree().get_nodes_in_group("decon_chamber")
+	for c in chambers:
+		if c.has_method("reset_chamber"):
+			c.reset_chamber()
+
 	_target_progress = 98.0
 	print("[LoadingScreen] Live sector frustum tour complete. All facility shaders pre-compiled.")
 

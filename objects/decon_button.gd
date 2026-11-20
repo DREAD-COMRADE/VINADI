@@ -47,7 +47,7 @@ func _deferred_connect() -> void:
 # ── public API ────────────────────────────────────────────────────────────────
 
 func is_player_inside() -> bool:
-	return _player_inside
+	return _player_inside or _player_in_chamber()
 
 
 func force_decontaminate() -> void:
@@ -82,8 +82,14 @@ func _find_door() -> void:
 	if doors.size() > 0:
 		_door = doors[0]
 	else:
-		# Fallback: find slide_door2 directly
-		_door = get_tree().root.find_child("slide_door2", true, false)
+		# Fallback: look specifically for slide_door with DoorController, or child of slide_door2
+		var d2 := get_tree().root.find_child("slide_door2", true, false)
+		if d2:
+			_door = d2.find_child("slide_door", true, false)
+			if not _door:
+				_door = d2
+		else:
+			_door = get_tree().root.find_child("slide_door", true, false)
 	if is_instance_valid(_door) and _door.has_signal("door_fully_closed"):
 		if not _door.door_fully_closed.is_connected(_on_door_fully_closed):
 			_door.door_fully_closed.connect(_on_door_fully_closed)
@@ -143,7 +149,8 @@ func _physics_process(delta: float) -> void:
 
 # Called by DoorController signal when door finishes closing
 func _on_door_fully_closed() -> void:
-	if not _activated and _player_inside:
+	if not _activated and (_player_inside or _player_in_chamber()):
+		_player_inside = true
 		_activate()
 
 
@@ -152,7 +159,7 @@ func _update_prompt() -> void:
 		_find_game_ui()
 	if _game_ui and _game_ui.has_method("show_interact_prompt"):
 		if _player_inside and not _is_door_closed():
-			_game_ui.show_interact_prompt(true, "[ E ]  SEAL AIRLOCK  ( OR WAIT FOR DOOR TO CLOSE )")
+			_game_ui.show_interact_prompt(true, "[ E / CLICK ]  SEAL AIRLOCK  ( OR WAIT FOR DOOR TO CLOSE )")
 		else:
 			_game_ui.show_interact_prompt(false)
 
@@ -185,12 +192,21 @@ func _activate() -> void:
 			return
 
 
-# [E] to manually seal the airlock while inside
+# [E] or [F] or Click to manually seal the airlock while inside
 func _unhandled_input(event: InputEvent) -> void:
 	if _activated:
 		return
-	if event.is_action_pressed("interact", false):
-		if _player_inside and not _is_door_closed():
+	var is_interact_action := event.is_action_pressed("interact", false)
+	var is_key := false
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_E or event.physical_keycode == KEY_F:
+			is_key = true
+	var is_mouse_click := false
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		is_mouse_click = true
+
+	if is_interact_action or is_key or is_mouse_click:
+		if (_player_inside or _player_in_chamber()) and not _is_door_closed():
 			if is_instance_valid(_door) and _door.has_method("close_door_now"):
 				_door.close_door_now()
 				if _game_ui and _game_ui.has_method("show_interact_prompt"):

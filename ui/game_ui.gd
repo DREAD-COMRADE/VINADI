@@ -118,10 +118,26 @@ func _setup_hud() -> void:
 		_hud = huds[0] as VINADI_UI
 	if _hud:
 		_hud.set_countdown(time_remaining, total_time)
-		if not _hud.contamination_depleted.is_connected(trigger_game_over):
-			_hud.contamination_depleted.connect(trigger_game_over)
+		# Use a wrapper so mask depletion doesn't override a simultaneous chamber win
+		if not _hud.contamination_depleted.is_connected(_on_contamination_depleted):
+			_hud.contamination_depleted.connect(_on_contamination_depleted)
 		_sync_gas_mask_hud()
 		_sync_boost_hud()
+
+
+## Called when the gas mask integrity hits 0.
+## Player gets CONTAMINATED only if they are NOT already inside the decon chamber.
+func _on_contamination_depleted() -> void:
+	if game_ended:
+		return
+	# Grace check: if the player is inside the chamber, give the win instead
+	var decon := get_tree().get_nodes_in_group("decon_chamber")
+	for d in decon:
+		if d.has_method("is_player_inside") and d.is_player_inside():
+			if d.has_method("force_decontaminate"):
+				d.force_decontaminate()
+				return
+	trigger_game_over()
 
 
 func _get_player() -> CharacterBody3D:
@@ -300,6 +316,9 @@ func reset_game() -> void:
 	for d in get_tree().get_nodes_in_group("chamber_door"):
 		if d.has_method("reset_door"):
 			d.reset_door()
+	for c in get_tree().get_nodes_in_group("decon_chamber"):
+		if c.has_method("reset_chamber"):
+			c.reset_chamber()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
