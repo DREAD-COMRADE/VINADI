@@ -18,6 +18,7 @@ const UIModals = preload("res://ui/ui_modals.gd")
 @onready var credits_button: Button = %CreditsButton
 @onready var quit_button: Button = %QuitButton
 @onready var name_input: LineEdit = %NameInput
+@onready var callsign_label: Label = %CallsignLabel
 @onready var music_player: AudioStreamPlayer = %MusicPlayer
 @onready var crt_overlay: ColorRect = %CRTOverlay
 
@@ -28,19 +29,12 @@ var _credits_modal: Control = null
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-	# Initialize player name
-	if name_input:
-		var current_name: String = ScoreManager.get_player_name()
-		name_input.text = current_name
-		name_input.placeholder_text = "ENTER YOUR NAME"
-		name_input.text_changed.connect(_on_name_changed)
-		name_input.text_submitted.connect(func(_new_text: String): play_button.grab_focus())
+	_setup_callsign_and_play()
 
 	# Connect buttons
 	if play_button:
 		play_button.pressed.connect(_on_play_pressed)
 		_setup_button_hover(play_button)
-		play_button.grab_focus()
 
 	if scoreboard_button:
 		scoreboard_button.pressed.connect(_on_scoreboard_pressed)
@@ -61,14 +55,61 @@ func _ready() -> void:
 			music_player.play()
 
 
+func _setup_callsign_and_play() -> void:
+	if not name_input:
+		return
+
+	var current_name: String = ScoreManager.get_player_name()
+	var is_locked: bool = ScoreManager.is_profile_locked()
+
+	name_input.placeholder_text = "ENTER YOUR NAME"
+	name_input.text = current_name
+	name_input.text_changed.connect(_on_name_changed)
+	name_input.text_submitted.connect(func(_new_text: String):
+		if play_button and not play_button.disabled:
+			play_button.grab_focus()
+	)
+
+	if is_locked:
+		name_input.editable = false
+		if callsign_label:
+			callsign_label.text = "OPERATIVE CALLSIGN [REGISTERED]"
+	else:
+		name_input.editable = true
+		if callsign_label:
+			callsign_label.text = "OPERATIVE CALLSIGN"
+
+	_update_play_button_state()
+
+
+func _update_play_button_state() -> void:
+	if not play_button or not name_input:
+		return
+
+	var is_valid: bool = name_input.text.strip_edges().length() >= 2
+	play_button.disabled = not is_valid
+
+	if is_valid:
+		play_button.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	else:
+		play_button.modulate = Color(0.4, 0.4, 0.4, 0.5)
+
+
 func _on_name_changed(new_text: String) -> void:
 	ScoreManager.set_player_name(new_text)
+	_update_play_button_state()
 
 
 func _on_play_pressed() -> void:
-	# Ensure the latest typed name is saved before launching
-	if name_input:
-		ScoreManager.set_player_name(name_input.text)
+	var trimmed_name: String = name_input.text.strip_edges() if name_input else ""
+	if trimmed_name.length() < 2:
+		if name_input:
+			name_input.grab_focus()
+		return
+
+	# Lock the operative's callsign for this profile so it stays consistent
+	ScoreManager.set_player_name(trimmed_name)
+	ScoreManager.lock_profile()
 
 	# CRT power surge & sweep acceleration on launch
 	if crt_overlay and crt_overlay.material:

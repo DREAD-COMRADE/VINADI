@@ -25,6 +25,7 @@ var leaderboard_secret_key: String = ""
 var custom_api_base_url: String = "https://leaderboard.danq.me/api/v1"
 
 var player_name: String = ""
+var is_locked: bool = false
 var _cached_scores: Array[Dictionary] = []
 var _is_fetching_online: bool = false
 var _fetch_http: HTTPRequest = null
@@ -54,6 +55,8 @@ func _init_http_nodes() -> void:
 # ── Player Profile ────────────────────────────────────────────────────────────
 
 func set_player_name(new_name: String) -> void:
+	if is_locked and not player_name.is_empty():
+		return
 	var trimmed := new_name.strip_edges()
 	player_name = trimmed.substr(0, 20).to_upper()
 	save_profile()
@@ -61,6 +64,22 @@ func set_player_name(new_name: String) -> void:
 
 func get_player_name() -> String:
 	return player_name
+
+
+func is_profile_locked() -> bool:
+	return is_locked and not player_name.strip_edges().is_empty()
+
+
+func lock_profile() -> void:
+	if not player_name.strip_edges().is_empty():
+		is_locked = true
+		save_profile()
+
+
+func reset_profile() -> void:
+	player_name = ""
+	is_locked = false
+	save_profile()
 
 
 ## Returns player name or fallback "OPERATIVE" if empty (used when submitting records)
@@ -73,6 +92,7 @@ func get_effective_player_name() -> String:
 
 func load_profile() -> void:
 	player_name = ""
+	is_locked = false
 	if not FileAccess.file_exists(PROFILE_FILE):
 		return
 	var file := FileAccess.open(PROFILE_FILE, FileAccess.READ)
@@ -82,8 +102,11 @@ func load_profile() -> void:
 	file.close()
 
 	var data = JSON.parse_string(json_str)
-	if data is Dictionary and data.has("name"):
-		player_name = str(data["name"]).strip_edges()
+	if data is Dictionary:
+		if data.has("name"):
+			player_name = str(data["name"]).strip_edges()
+		if data.has("locked"):
+			is_locked = bool(data["locked"])
 
 
 func save_profile() -> void:
@@ -92,6 +115,7 @@ func save_profile() -> void:
 		return
 	var data := {
 		"name": player_name,
+		"locked": is_locked,
 		"updated_at": Time.get_datetime_string_from_system()
 	}
 	file.store_string(JSON.stringify(data, "\t"))
@@ -130,19 +154,38 @@ func save_scores() -> void:
 	file.close()
 
 
-## Saves a completed evacuation run and triggers online upload if configured.
+## Saves a completed evacuation run (one best time per operative)
 func save_score(time_seconds: float, status: String = "DECONTAMINATED") -> Dictionary:
 	var entry_name: String = get_effective_player_name()
-	var entry := {
-		"name": entry_name,
-		"time_seconds": snappedf(time_seconds, 0.01),
-		"status": status,
-		"date": Time.get_date_string_from_system()
-	}
+	var rounded_time: float = snappedf(time_seconds, 0.01)
 
-	var previous_best: float = get_best_time()
+	var existing_idx: int = -1
+	for i in range(_cached_scores.size()):
+		if _cached_scores[i].get("name", "") == entry_name:
+			existing_idx = i
+			break
 
-	_cached_scores.append(entry)
+	var is_new_best: bool = false
+	var entry: Dictionary = {}
+
+	if existing_idx >= 0:
+		var old_time: float = float(_cached_scores[existing_idx].get("time_seconds", 999.0))
+		if rounded_time < old_time:
+			is_new_best = true
+			_cached_scores[existing_idx]["time_seconds"] = rounded_time
+			_cached_scores[existing_idx]["status"] = status
+			_cached_scores[existing_idx]["date"] = Time.get_date_string_from_system()
+		entry = _cached_scores[existing_idx]
+	else:
+		is_new_best = true
+		entry = {
+			"name": entry_name,
+			"time_seconds": rounded_time,
+			"status": status,
+			"date": Time.get_date_string_from_system()
+		}
+		_cached_scores.append(entry)
+
 	_sort_scores()
 
 	if _cached_scores.size() > 20:
@@ -152,11 +195,10 @@ func save_score(time_seconds: float, status: String = "DECONTAMINATED") -> Dicti
 	scores_updated.emit()
 
 	var rank: int = _cached_scores.find(entry) + 1
-	var is_new_best: bool = (rank == 1) or (previous_best <= 0.0) or (time_seconds < previous_best)
 
-	# Submit to global online leaderboard if configured
-	if is_online_configured():
-		submit_score_online(entry["name"], time_seconds)
+	# Submit to global online leaderboard if configured and it's a personal best
+	if is_online_configured() and is_new_best:
+		submit_score_online(entry["name"], rounded_time)
 
 	return {
 		"entry": entry,
