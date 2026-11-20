@@ -59,13 +59,29 @@ func _create_entry_fade_curtain() -> void:
 
 
 func _setup_music() -> void:
+	# -- Priority order for in-game music (add your final track as ver2.ogg; fallbacks kept) --
+	const INGAME_MUSIC_PATHS: Array[String] = [
+		"res://assets/audio/ver2.ogg",
+		"res://assets/audio/VINADI_theme.ogg",
+		"res://assets/audio/VINADI_theme.wav",
+		"res://assets/VINADI_theme.ogg",
+		"res://assets/VINADI_theme.wav",
+	]
+
+	# If the loading screen already placed a player node, reuse it.
 	var existing: AudioStreamPlayer = get_node_or_null("InGameMusicPlayer") as AudioStreamPlayer
 	if not existing and get_parent():
 		existing = get_parent().get_node_or_null("InGameMusicPlayer") as AudioStreamPlayer
+
 	if not existing:
-		var music_stream: AudioStream = load("res://assets/VINADI_theme.ogg") as AudioStream
-		if not music_stream:
-			music_stream = load("res://assets/VINADI_theme.wav") as AudioStream
+		# Find the first available track
+		var music_stream: AudioStream = null
+		for path in INGAME_MUSIC_PATHS:
+			if ResourceLoader.exists(path):
+				music_stream = load(path) as AudioStream
+				if music_stream:
+					break
+
 		if music_stream:
 			_bg_music_player = AudioStreamPlayer.new()
 			_bg_music_player.name = "InGameMusicPlayer"
@@ -74,16 +90,24 @@ func _setup_music() -> void:
 			_bg_music_player.process_mode = Node.PROCESS_MODE_ALWAYS
 			add_child(_bg_music_player)
 			_bg_music_player.finished.connect(func():
-				if _bg_music_player:
+				if is_instance_valid(_bg_music_player):
 					_bg_music_player.play()
 			)
 			_bg_music_player.play()
 	else:
 		_bg_music_player = existing
+		# Swap to the preferred track if the player has a different stream
+		for path in INGAME_MUSIC_PATHS:
+			if ResourceLoader.exists(path):
+				var preferred: AudioStream = load(path) as AudioStream
+				if preferred and _bg_music_player.stream != preferred:
+					_bg_music_player.stream = preferred
+					_bg_music_player.seek(0.0)
+				break
 		if not _bg_music_player.playing:
 			_bg_music_player.play()
 		_bg_music_player.finished.connect(func():
-			if _bg_music_player:
+			if is_instance_valid(_bg_music_player):
 				_bg_music_player.play()
 		)
 
@@ -208,6 +232,11 @@ func trigger_win() -> void:
 	for p in players:
 		if p.has_method("disable_controls"):
 			p.disable_controls()
+	# Fade in-game music down when win screen appears
+	if is_instance_valid(_bg_music_player) and _bg_music_player.playing:
+		var tw := create_tween()
+		tw.tween_property(_bg_music_player, "volume_db", -80.0, 1.2)
+		tw.tween_callback(_bg_music_player.stop)
 	if _win_screen:
 		_win_screen.visible = true
 	if _interact_prompt:
@@ -227,6 +256,11 @@ func trigger_game_over() -> void:
 	for p in players:
 		if p.has_method("disable_controls"):
 			p.disable_controls()
+	# Fade in-game music down when game over screen appears
+	if is_instance_valid(_bg_music_player) and _bg_music_player.playing:
+		var tw := create_tween()
+		tw.tween_property(_bg_music_player, "volume_db", -80.0, 1.2)
+		tw.tween_callback(_bg_music_player.stop)
 	if _game_over_screen:
 		_game_over_screen.visible = true
 	if _interact_prompt:

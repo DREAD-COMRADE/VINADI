@@ -33,7 +33,13 @@ func _ready() -> void:
 
 
 func _on_play_pressed() -> void:
-	# Transition into the game world via loading screen & shader pre-compilation
+	# Fade out menu music before transitioning so it doesn't bleed into the loading screen
+	if music_player and music_player.playing:
+		var tw := create_tween()
+		tw.tween_property(music_player, "volume_db", -80.0, 0.3)
+		tw.tween_callback(music_player.stop)
+	# Small delay to let the fade complete, then switch scenes
+	await get_tree().create_timer(0.35).timeout
 	get_tree().change_scene_to_file("res://ui/loading_screen.tscn")
 
 
