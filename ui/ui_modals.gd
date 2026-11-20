@@ -15,7 +15,7 @@ static func get_font() -> FontFile:
 
 # ── Scoreboard Modal ──────────────────────────────────────────────────────────
 
-static func build_scoreboard_modal(parent: Control, on_close_callback: Callable = Callable()) -> Control:
+static func build_scoreboard_modal(parent: Node, on_close_callback: Callable = Callable()) -> Control:
 	var font := get_font()
 	var overlay := Control.new()
 	overlay.name = "ScoreboardModal"
@@ -184,7 +184,7 @@ static func refresh_scoreboard_data(overlay: Control) -> void:
 
 # ── Credits Modal ─────────────────────────────────────────────────────────────
 
-static func build_credits_modal(parent: Control, on_close_callback: Callable = Callable()) -> Control:
+static func build_credits_modal(parent: Node, on_close_callback: Callable = Callable()) -> Control:
 	var font := get_font()
 	var overlay := Control.new()
 	overlay.name = "CreditsModal"
