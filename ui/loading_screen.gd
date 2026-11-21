@@ -198,6 +198,8 @@ func _handle_streaming() -> void:
 		call_deferred("_start_shader_warmup")
 
 	elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		_state = State.DONE
+		set_process(false)
 		push_error("[LoadingScreen] Threaded load failed! Falling back to direct load.")
 		AudioServer.set_bus_mute(0, false)
 		get_tree().change_scene_to_file(target_scene_path)
