@@ -2,9 +2,38 @@
 
 [ext_resource type="Script" uid="uid://dg2j2toslqfxr" path="res://ui/main_menu.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cho5iop2lsgjc" path="res://assets/UI/trial_2.png" id="2_rmr83"]
+[ext_resource type="FontFile" uid="uid://dfj7yo5lx4b77" path="res://fonts/NotoSansTamil_Condensed-SemiBold.ttf" id="4_ei257"]
 [ext_resource type="FontFile" uid="uid://c3rwer21tqist" path="res://fonts/Rajdhani-SemiBold.ttf" id="4_font"]
 [ext_resource type="AudioStream" uid="uid://ywisrq778qr7" path="res://assets/audio/Dark Industrial Techno 135bpm (mp3cut.net).ogg" id="4_rmr83"]
-[ext_resource type="Shader" path="res://assets/shaders/crt_overlay.gdshader" id="5_crt"]
+[ext_resource type="Shader" uid="uid://d0qxhuvoaajw8" path="res://assets/shaders/crt_overlay.gdshader" id="5_crt"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_input"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0, 0, 0, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.8)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
 content_margin_left = 20.0
@@ -84,34 +113,6 @@ shader_parameter/hum = 0.02
 shader_parameter/noise_strength = 0.035
 shader_parameter/noise_fps = 20.0
 shader_parameter/flicker = 0.012
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_focus"]
-draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 0.8)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_input"]
-content_margin_left = 14.0
-content_margin_top = 8.0
-content_margin_right = 14.0
-content_margin_bottom = 8.0
-bg_color = Color(0, 0, 0, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 0.85)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [node name="MainMenu" type="Control" unique_id=339852077]
 layout_mode = 3
@@ -270,7 +271,7 @@ layout_mode = 2
 [node name="FooterLabel" type="Label" parent="Margin/VBox/FooterHBox" unique_id=1376930839]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.6)
-theme_override_fonts/font = ExtResource("4_font")
+theme_override_fonts/font = ExtResource("4_ei257")
 theme_override_font_sizes/font_size = 14
 text = "எறுழுரு  studios"
 
@@ -280,14 +281,14 @@ stream = ExtResource("4_rmr83")
 volume_db = -4.0
 autoplay = true
 
-[node name="CRTOverlay" type="ColorRect" parent="." unique_id=3141592653]
+[node name="CRTOverlay" type="ColorRect" parent="." unique_id=-1153374643]
 unique_name_in_owner = true
+material = SubResource("ShaderMaterial_crt")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0)
 mouse_filter = 2
-material = SubResource("ShaderMaterial_crt")
+color = Color(0, 0, 0, 0)

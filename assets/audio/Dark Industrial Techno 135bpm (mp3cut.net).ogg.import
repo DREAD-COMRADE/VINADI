@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://ywisrq778qr7"
+path="res://.godot/imported/Dark Industrial Techno 135bpm (mp3cut.net).ogg-b462ee1b65babfa8df08ea6599ce9712.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/Dark Industrial Techno 135bpm (mp3cut.net).ogg"
+dest_files=["res://.godot/imported/Dark Industrial Techno 135bpm (mp3cut.net).ogg-b462ee1b65babfa8df08ea6599ce9712.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
