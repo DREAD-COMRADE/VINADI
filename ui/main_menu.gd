@@ -7,14 +7,13 @@ const UIModals = preload("res://ui/ui_modals.gd")
 ## Displays title, backdrop, gas mask emblem, and sci-fi interactive buttons.
 ## Plays ambient theme music on loop.
 ## Features:
-##   - Operative Callsign input (saved across sessions for scoreboard & credits)
-##   - Live Scoreboard / Records viewer (ranks, completion times, status)
+##   - Operative Callsign input (saved across sessions for credits)
+##   - Credits screen attributing dreadcomrade, soundtrack, and the player!
 ##   - Credits screen attributing dreadcomrade, soundtrack, and the player!
 ##   - CRT overlay shader covers all UI for a retro industrial monitor feel.
 ## ==============================================================================
 
 @onready var play_button: Button = %PlayButton
-@onready var scoreboard_button: Button = %ScoreboardButton
 @onready var credits_button: Button = %CreditsButton
 @onready var quit_button: Button = %QuitButton
 @onready var name_input: LineEdit = %NameInput
@@ -22,7 +21,6 @@ const UIModals = preload("res://ui/ui_modals.gd")
 @onready var music_player: AudioStreamPlayer = %MusicPlayer
 @onready var crt_overlay: ColorRect = %CRTOverlay
 
-var _scoreboard_modal: Control = null
 var _credits_modal: Control = null
 
 
@@ -35,10 +33,6 @@ func _ready() -> void:
 	if play_button:
 		play_button.pressed.connect(_on_play_pressed)
 		_setup_button_hover(play_button)
-
-	if scoreboard_button:
-		scoreboard_button.pressed.connect(_on_scoreboard_pressed)
-		_setup_button_hover(scoreboard_button)
 
 	if credits_button:
 		credits_button.pressed.connect(_on_credits_pressed)
@@ -60,11 +54,9 @@ func _setup_callsign_and_play() -> void:
 		return
 
 	var current_name: String = ScoreManager.get_player_name()
-	var is_locked: bool = ScoreManager.is_profile_locked()
 
-	name_input.placeholder_text = "[ _ _ _ ]"
-	name_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_input.max_length = 3
+	name_input.placeholder_text = "ENTER YOUR NAME"
+	name_input.max_length = 20
 	name_input.text = current_name
 	name_input.text_changed.connect(_on_name_changed)
 	name_input.text_submitted.connect(func(_new_text: String):
@@ -72,14 +64,8 @@ func _setup_callsign_and_play() -> void:
 			play_button.grab_focus()
 	)
 
-	if is_locked:
-		name_input.editable = false
-		if callsign_label:
-			callsign_label.text = "OPERATIVE TAG: %s [LOCKED]" % current_name
-	else:
-		name_input.editable = true
-		if callsign_label:
-			callsign_label.text = "OPERATIVE TAG (3 LETTERS)"
+	if callsign_label:
+		callsign_label.text = "OPERATIVE CALLSIGN"
 
 	_update_play_button_state()
 
@@ -88,7 +74,7 @@ func _update_play_button_state() -> void:
 	if not play_button or not name_input:
 		return
 
-	var is_valid: bool = name_input.text.strip_edges().length() == 3
+	var is_valid: bool = name_input.text.strip_edges().length() >= 2
 	play_button.disabled = not is_valid
 
 	if is_valid:
@@ -98,24 +84,19 @@ func _update_play_button_state() -> void:
 
 
 func _on_name_changed(new_text: String) -> void:
-	var clean: String = ScoreManager.clean_tag(new_text)
-	if clean != new_text:
-		name_input.text = clean
-		name_input.caret_column = clean.length()
-	ScoreManager.set_player_name(clean)
+	ScoreManager.set_player_name(new_text)
 	_update_play_button_state()
 
 
 func _on_play_pressed() -> void:
-	var trimmed_name: String = ScoreManager.clean_tag(name_input.text if name_input else "")
-	if trimmed_name.length() != 3:
+	var trimmed_name: String = name_input.text.strip_edges() if name_input else ""
+	if trimmed_name.length() < 2:
 		if name_input:
 			name_input.grab_focus()
 		return
 
-	# Lock the operative's 3-letter tag for this profile
+	# Save the operative's callsign for credits tribute
 	ScoreManager.set_player_name(trimmed_name)
-	ScoreManager.lock_profile()
 
 	# CRT power surge & sweep acceleration on launch
 	if crt_overlay and crt_overlay.material:
@@ -134,16 +115,6 @@ func _on_play_pressed() -> void:
 
 	await get_tree().create_timer(0.35).timeout
 	get_tree().change_scene_to_file("res://ui/loading_screen.tscn")
-
-
-func _on_scoreboard_pressed() -> void:
-	if not _scoreboard_modal:
-		_scoreboard_modal = UIModals.build_scoreboard_modal(self)
-		if crt_overlay:
-			move_child(_scoreboard_modal, crt_overlay.get_index())
-	else:
-		UIModals.refresh_scoreboard_data(_scoreboard_modal)
-	_scoreboard_modal.visible = true
 
 
 func _on_credits_pressed() -> void:

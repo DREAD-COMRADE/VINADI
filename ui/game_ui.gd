@@ -1,4 +1,4 @@
-﻿extends CanvasLayer
+extends CanvasLayer
 
 const UIModals = preload("res://ui/ui_modals.gd")
 
@@ -27,7 +27,6 @@ var _game_over_screen: Control
 var _pause_screen: Control
 var _win_subtitle_lbl: Label = null
 var _win_stats_lbl: Label = null
-var _scoreboard_modal: Control = null
 var _credits_modal: Control = null
 
 
@@ -260,16 +259,17 @@ func trigger_win() -> void:
 		tw.tween_property(_bg_music_player, "volume_db", -80.0, 1.2)
 		tw.tween_callback(_bg_music_player.stop)
 
-	# Calculate evacuation time and record to persistent scoreboard
+	# Calculate evacuation time
 	var time_taken: float = maxf(0.01, total_time - time_remaining)
-	var score_info: Dictionary = ScoreManager.save_score(time_taken, "DECONTAMINATED")
 
 	if _win_subtitle_lbl:
-		_win_subtitle_lbl.text = "%0.2f SECONDS — AIRLOCK SEALED" % time_taken
+		_win_subtitle_lbl.text = "AIRLOCK SEALED IN %0.2f SECONDS" % time_taken
 	if _win_stats_lbl:
-		var rank_str := "LEADERBOARD RANK #%d" % score_info.get("rank", 1)
-		var best_tag := "  ★ NEW PERSONAL RECORD! ★" if score_info.get("is_new_best", false) else ""
-		_win_stats_lbl.text = "OPERATIVE: %s  |  %s%s" % [ScoreManager.get_player_name(), rank_str, best_tag]
+		var p_name: String = ScoreManager.get_player_name()
+		if p_name.strip_edges().is_empty():
+			_win_stats_lbl.text = "DECONTAMINATION CHAMBER SECURED"
+		else:
+			_win_stats_lbl.text = "OPERATIVE: %s  —  DECONTAMINATION PROTOCOL COMPLETE" % p_name
 
 	if _win_screen:
 		_win_screen.visible = true
@@ -375,21 +375,21 @@ func _build_popups() -> void:
 	# Pause screen
 	_pause_screen = _build_pause_screen(root, font)
 
-	# Win & Game Over screens (strictly stark industrial monochrome)
+	# Win & Game Over screens (DECONTAMINATED = Green, CONTAMINATED = Red)
 	_win_screen = _build_end_screen(
 		root, font,
 		"DECONTAMINATED",
-		"You reached the chamber in time.",
-		Color(1.0, 1.0, 1.0),
-		Color(0.02, 0.02, 0.02, 0.94),
+		"Airlock sealed in time. Pathogen eradicated.",
+		Color(0.12, 1.0, 0.45),
+		Color(0.01, 0.05, 0.02, 0.94),
 		"PLAY AGAIN"
 	)
 	_game_over_screen = _build_end_screen(
 		root, font,
 		"CONTAMINATED",
-		"You didn't make it to the chamber in time.",
-		Color(0.9, 0.9, 0.9),
-		Color(0.02, 0.02, 0.02, 0.94),
+		"Airlock breach. Airborne pathogen inhaled.",
+		Color(1.0, 0.22, 0.22),
+		Color(0.06, 0.01, 0.01, 0.94),
 		"TRY AGAIN"
 	)
 
@@ -529,7 +529,7 @@ func _build_end_screen(
 		content_box.add_child(stats_lbl)
 		_win_stats_lbl = stats_lbl
 
-	# Cleanly aligned button row (Retry, Scoreboard, Credits & Main Menu)
+	# Button row: Retry + Credits (win only) + Main Menu
 	var btn_row: HBoxContainer = HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	btn_row.add_theme_constant_override("separation", 14)
@@ -544,10 +544,6 @@ func _build_end_screen(
 	btn_row.add_child(retry_btn)
 
 	if is_win_screen:
-		var score_btn: Button = _create_sci_fi_button("RECORDS", Vector2(170, 48), font)
-		score_btn.pressed.connect(_show_scoreboard)
-		btn_row.add_child(score_btn)
-
 		var cred_btn: Button = _create_sci_fi_button("CREDITS", Vector2(170, 48), font)
 		cred_btn.pressed.connect(_show_credits)
 		btn_row.add_child(cred_btn)
@@ -562,14 +558,6 @@ func _build_end_screen(
 
 	parent.add_child(overlay)
 	return overlay
-
-
-func _show_scoreboard() -> void:
-	if not _scoreboard_modal:
-		_scoreboard_modal = UIModals.build_scoreboard_modal(self)
-	else:
-		UIModals.refresh_scoreboard_data(_scoreboard_modal)
-	_scoreboard_modal.visible = true
 
 
 func _show_credits() -> void:

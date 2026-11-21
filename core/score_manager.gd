@@ -70,7 +70,7 @@ static func clean_tag(raw: String) -> String:
 func set_player_name(new_name: String) -> void:
 	if is_locked and not player_name.is_empty():
 		return
-	player_name = clean_tag(new_name)
+	player_name = new_name.strip_edges().left(20)
 	save_profile()
 
 
@@ -79,11 +79,11 @@ func get_player_name() -> String:
 
 
 func is_profile_locked() -> bool:
-	return is_locked and player_name.length() == 3
+	return is_locked and not player_name.is_empty()
 
 
 func lock_profile() -> void:
-	if player_name.length() == 3:
+	if not player_name.is_empty():
 		is_locked = true
 		save_profile()
 
@@ -94,11 +94,11 @@ func reset_profile() -> void:
 	save_profile()
 
 
-## Returns player 3-letter tag or fallback "OPR" if empty (used when submitting records)
+## Returns player name for Dreamlo/display; falls back to "OPR" if empty.
 func get_effective_player_name() -> String:
-	var tag := clean_tag(player_name)
-	if tag.length() == 3:
-		return tag
+	var n := player_name.strip_edges()
+	if not n.is_empty():
+		return n
 	return FALLBACK_NAME
 
 
@@ -116,10 +116,9 @@ func load_profile() -> void:
 	var data = JSON.parse_string(json_str)
 	if data is Dictionary:
 		if data.has("name"):
-			player_name = clean_tag(str(data["name"]))
+			player_name = str(data["name"]).strip_edges().left(20)
 		if data.has("locked"):
 			is_locked = bool(data["locked"])
-
 
 func save_profile() -> void:
 	var file := FileAccess.open(PROFILE_FILE, FileAccess.WRITE)
@@ -363,7 +362,7 @@ func submit_score_online(p_name: String, time_seconds: float) -> void:
 	if not is_online_configured():
 		return
 
-	var safe_name := clean_tag(p_name).uri_encode()
+	var safe_name := p_name.strip_edges().left(20).uri_encode()
 	var headers := ["User-Agent: VINADI-Godot-Client"]
 
 	if backend_type == BackendType.DREAMLO:
