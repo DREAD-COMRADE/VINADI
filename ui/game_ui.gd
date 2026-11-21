@@ -289,11 +289,7 @@ func trigger_win() -> void:
 	if _win_subtitle_lbl:
 		_win_subtitle_lbl.text = "AIRLOCK SEALED IN %0.2f SECONDS" % time_taken
 	if _win_stats_lbl:
-		var p_name: String = ScoreManager.get_player_name()
-		if p_name.strip_edges().is_empty():
-			_win_stats_lbl.text = "DECONTAMINATION CHAMBER SECURED"
-		else:
-			_win_stats_lbl.text = "OPERATIVE: %s  —  DECONTAMINATION PROTOCOL COMPLETE" % p_name
+		_win_stats_lbl.text = "AIRLOCK CHAMBER SECURED — DECONTAMINATION PROTOCOL COMPLETE"
 
 	if _win_screen:
 		_win_screen.visible = true

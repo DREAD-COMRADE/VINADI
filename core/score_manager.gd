@@ -69,8 +69,6 @@ static func clean_tag(raw: String) -> String:
 
 
 func set_player_name(new_name: String) -> void:
-	if is_locked and not player_name.is_empty():
-		return
 	player_name = new_name.strip_edges().left(20)
 	save_profile()
 

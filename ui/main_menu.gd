@@ -118,6 +118,10 @@ func _on_play_pressed() -> void:
 
 
 func _on_credits_pressed() -> void:
+	if name_input:
+		var trimmed := name_input.text.strip_edges()
+		if not trimmed.is_empty():
+			ScoreManager.set_player_name(trimmed)
 	if not _credits_modal:
 		_credits_modal = UIModals.build_credits_modal(self)
 		if crt_overlay:

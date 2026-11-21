@@ -3,28 +3,22 @@ extends Node3D
 # ==============================================================================
 # DECONTAMINATION CHAMBER TRIGGER
 #
-# Win condition: Player enters the chamber and seals the airlock.
+# Win condition: door is fully closed AND player is physically inside the chamber.
+# Player can enter and roam freely while the door is still open — no win screen.
 #
-# Detection:
-#   1. Generous coordinate box covering the entire chamber room and entrance.
-#   2. Proximity check to the button pedestal (distance <= 10m).
-#
-# Behavior:
-#   - Stepping inside automatically begins door closure and displays prompt.
-#   - Pressing [E] or CLICK instantly seals the airlock and wins.
-#   - When door closes or after airlock cycle, win triggers automatically.
-#   - If timer expires while player is inside, player is DECONTAMINATED (safe).
+# Detection: purely a coordinate box check every physics frame.
+# Chamber AABB (world space):  X 125.5–138  Z -11–-0.5  Y -5.5–3.5
+# Door (slide_door2) sits at X=124.5, so the player must pass the threshold.
 # ==============================================================================
 
-const CHAMBER_MIN := Vector3(123.0, -10.0, -16.0)
-const CHAMBER_MAX := Vector3(145.0,  12.0,   6.0)
+const CHAMBER_MIN := Vector3(125.5, -5.5, -11.0)
+const CHAMBER_MAX := Vector3(138.0,  3.5,  -0.5)
 
 var _activated: bool = false
 var _player_inside: bool = false
 var _game_ui = null
 var _door = null          # TimedChamberDoor (slide_door2)
 var _pulse_time: float = 0.0
-var _inside_timer: float = 0.0
 
 @onready var _cap_mesh: MeshInstance3D = get_node_or_null("ButtonCapMesh")
 @onready var _light: OmniLight3D       = get_node_or_null("ButtonCapMesh/OmniLight3D")
@@ -64,7 +58,6 @@ func force_decontaminate() -> void:
 func reset_chamber() -> void:
 	_activated = false
 	_player_inside = false
-	_inside_timer = 0.0
 	if _cap_mesh:
 		_cap_mesh.position.y = 1.05
 	if _light:
@@ -111,15 +104,9 @@ func _player_in_chamber() -> bool:
 	if not (p and is_instance_valid(p)):
 		return false
 	var pos: Vector3 = p.global_position
-	# Check 1: coordinate bounds
-	if pos.x >= CHAMBER_MIN.x and pos.x <= CHAMBER_MAX.x and \
-			pos.y >= CHAMBER_MIN.y and pos.y <= CHAMBER_MAX.y and \
-			pos.z >= CHAMBER_MIN.z and pos.z <= CHAMBER_MAX.z:
-		return true
-	# Check 2: distance to button pedestal in case of transform shift
-	if global_position.distance_to(pos) <= 10.0:
-		return true
-	return false
+	return (pos.x >= CHAMBER_MIN.x and pos.x <= CHAMBER_MAX.x and
+			pos.y >= CHAMBER_MIN.y and pos.y <= CHAMBER_MAX.y and
+			pos.z >= CHAMBER_MIN.z and pos.z <= CHAMBER_MAX.z)
 
 
 func _get_player() -> Node3D:
@@ -149,19 +136,10 @@ func _physics_process(delta: float) -> void:
 	if inside != _player_inside:
 		_player_inside = inside
 		_update_prompt()
-		if inside:
-			# Auto-initiate door close immediately upon entry
-			if is_instance_valid(_door) and _door.has_method("close_door_now"):
-				_door.close_door_now()
 
-	# While player is inside, count duration
-	if _player_inside:
-		_inside_timer += delta
-		# Win conditions:
-		# 1. Door has completed closing
-		# 2. Player has been inside for 1.2s (airlock purge cycle completes)
-		if _is_door_closed() or _inside_timer >= 1.2:
-			_activate()
+	# Win only when BOTH conditions are true
+	if _player_inside and _is_door_closed():
+		_activate()
 
 
 # Called by DoorController signal when door finishes closing
@@ -175,8 +153,8 @@ func _update_prompt() -> void:
 	if _game_ui == null:
 		_find_game_ui()
 	if _game_ui and _game_ui.has_method("show_interact_prompt"):
-		if _player_inside and not _activated:
-			_game_ui.show_interact_prompt(true, "[ E / CLICK ]  SEAL AIRLOCK & DECONTAMINATE")
+		if _player_inside and not _is_door_closed():
+			_game_ui.show_interact_prompt(true, "[ E / CLICK ]  SEAL AIRLOCK  ( OR WAIT FOR DOOR TO CLOSE )")
 		else:
 			_game_ui.show_interact_prompt(false)
 
@@ -185,7 +163,7 @@ func _activate() -> void:
 	if _activated:
 		return
 	_activated = true
-	print("[DeconChamber] Player inside, airlock secured. Triggering DECONTAMINATED.")
+	print("[DeconChamber] Door sealed, player inside. Triggering DECONTAMINATED.")
 
 	if _cap_mesh:
 		var tw := create_tween()
@@ -209,7 +187,7 @@ func _activate() -> void:
 			return
 
 
-# [E] or [F] or Click to instantly seal the airlock and decontaminate
+# [E] or [F] or Click to manually seal the airlock while inside
 func _unhandled_input(event: InputEvent) -> void:
 	if _activated:
 		return
@@ -223,7 +201,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		is_mouse_click = true
 
 	if is_interact_action or is_key or is_mouse_click:
-		if _player_inside or _player_in_chamber():
+		if (_player_inside or _player_in_chamber()) and not _is_door_closed():
 			if is_instance_valid(_door) and _door.has_method("close_door_now"):
 				_door.close_door_now()
-			_activate()
+				if _game_ui and _game_ui.has_method("show_interact_prompt"):
+					_game_ui.show_interact_prompt(true, "SEALING AIRLOCK...")
