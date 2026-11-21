@@ -366,16 +366,20 @@ static func refresh_credits_player_box(player_box: VBoxContainer, font: FontFile
 	for child in player_box.get_children():
 		child.queue_free()
 
+	# Only show the player tribute in credits if they have beaten the game and been decontaminated
+	if not ScoreManager.has_won:
+		return
+
+	var p_name: String = ScoreManager.get_player_name().strip_edges()
+	if p_name.is_empty():
+		p_name = "OPERATIVE"
+
 	var cat_lbl := Label.new()
 	cat_lbl.text = "SPECIAL THANKS"
 	cat_lbl.add_theme_color_override("font_color", Color(0.65, 0.65, 0.65, 1.0))
 	cat_lbl.add_theme_font_size_override("font_size", 14)
 	if font: cat_lbl.add_theme_font_override("font", font)
 	player_box.add_child(cat_lbl)
-
-	var p_name: String = ScoreManager.get_player_name()
-	if p_name.strip_edges().is_empty():
-		p_name = "OPERATIVE"
 
 	var tribute_lbl := Label.new()
 	tribute_lbl.text = "Operative: %s, for braving airborne contamination and executing emergency evacuation protocols" % p_name

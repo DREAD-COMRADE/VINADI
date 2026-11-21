@@ -28,6 +28,7 @@ var custom_api_base_url: String = "https://leaderboard.danq.me/api/v1"
 
 var player_name: String = ""
 var is_locked: bool = false
+var has_won: bool = false
 var _cached_scores: Array[Dictionary] = []
 var _is_fetching_online: bool = false
 var _fetch_http: HTTPRequest = null
@@ -91,6 +92,12 @@ func lock_profile() -> void:
 func reset_profile() -> void:
 	player_name = ""
 	is_locked = false
+	has_won = false
+	save_profile()
+
+
+func mark_game_won() -> void:
+	has_won = true
 	save_profile()
 
 
@@ -105,6 +112,7 @@ func get_effective_player_name() -> String:
 func load_profile() -> void:
 	player_name = ""
 	is_locked = false
+	has_won = false
 	if not FileAccess.file_exists(PROFILE_FILE):
 		return
 	var file := FileAccess.open(PROFILE_FILE, FileAccess.READ)
@@ -119,6 +127,9 @@ func load_profile() -> void:
 			player_name = str(data["name"]).strip_edges().left(20)
 		if data.has("locked"):
 			is_locked = bool(data["locked"])
+		if data.has("has_won"):
+			has_won = bool(data["has_won"])
+
 
 func save_profile() -> void:
 	var file := FileAccess.open(PROFILE_FILE, FileAccess.WRITE)
@@ -127,6 +138,7 @@ func save_profile() -> void:
 	var data := {
 		"name": player_name,
 		"locked": is_locked,
+		"has_won": has_won,
 		"updated_at": Time.get_datetime_string_from_system()
 	}
 	file.store_string(JSON.stringify(data, "\t"))

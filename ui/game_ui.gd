@@ -131,17 +131,40 @@ func _setup_hud() -> void:
 
 
 ## Called when the gas mask integrity hits 0.
-## Player gets CONTAMINATED only if they are NOT already inside the decon chamber.
+## Player gets CONTAMINATED only if NOT already inside the decon chamber.
 func _on_contamination_depleted() -> void:
 	if game_ended:
 		return
-	# Grace check: if the player is inside the chamber, give the win instead
+
 	var decon := get_tree().get_nodes_in_group("decon_chamber")
+
+	# Grace check 1: chamber already fired _activate (door sealed, player inside)
+	for d in decon:
+		if d.get("_activated"):
+			return
+
+	# Grace check 2: player is inside the chamber AABB right now
 	for d in decon:
 		if d.has_method("is_player_inside") and d.is_player_inside():
 			if d.has_method("force_decontaminate"):
 				d.force_decontaminate()
 				return
+
+	# Grace check 3: loose proximity — 1.5 m margin around the AABB in case of edge-standing
+	var player := _get_player()
+	if player:
+		var ppos := player.global_position
+		for d in decon:
+			var cmin = d.get("CHAMBER_MIN")
+			var cmax = d.get("CHAMBER_MAX")
+			if cmin != null and cmax != null:
+				var margin := 1.5
+				if ppos.x >= cmin.x - margin and ppos.x <= cmax.x + margin and \
+						ppos.z >= cmin.z - margin and ppos.z <= cmax.z + margin:
+					if d.has_method("force_decontaminate"):
+						d.force_decontaminate()
+						return
+
 	trigger_game_over()
 
 
@@ -248,6 +271,7 @@ func trigger_win() -> void:
 	if is_paused:
 		toggle_pause(false)
 	game_ended = true
+	ScoreManager.mark_game_won()
 	is_running = false
 	var players := get_tree().get_nodes_in_group("player")
 	for p in players:
