@@ -54,7 +54,7 @@
 [ext_resource type="Texture2D" uid="uid://dd1xdlhocalxo" path="res://Textures/beam/beam_orm.png" id="50_58wjt"]
 [ext_resource type="Texture2D" uid="uid://ddelswjsg30a0" path="res://Textures/railing/DefaultMaterial_Base_color.png" id="51_dp8ul"]
 [ext_resource type="Texture2D" uid="uid://rskuc5wfx4r7" path="res://Textures/railing/orm.png" id="52_o7xkw"]
-[ext_resource type="Texture2D" uid="uid://b76yfbtm5ogw" path="res://assets/Props/console_console_v2.png" id="54_s3ar6"]
+[ext_resource type="Texture2D" uid="uid://b76yfbtm5ogw" path="res://Textures/console_console_v2.png" id="54_s3ar6"]
 [ext_resource type="Texture2D" uid="uid://bhjveybgkk2en" path="res://Textures/slide_door/Untitled - November 16, 2026 at 09.38.16.png" id="55_s3ar6"]
 [ext_resource type="Texture2D" uid="uid://cfi8q6seno75" path="res://Textures/slide_door/Material.020_Normal_OpenGL.png" id="56_d36xh"]
 [ext_resource type="Texture2D" uid="uid://dk1qr1fsh5s56" path="res://Textures/slide_door/ORM.png" id="57_vu83j"]
@@ -63,8 +63,8 @@
 [ext_resource type="Texture2D" uid="uid://dp5qiioshal50" path="res://Textures/slide_door/new folder/orm.png" id="60_rur7c"]
 [ext_resource type="Script" uid="uid://cjuybhh0p208b" path="res://world/DoorController.gd" id="61_s3ar6"]
 [ext_resource type="Material" uid="uid://b5kaoccm3lfuh" path="res://material/pipe_valve.tres" id="62_bcq5b"]
-[ext_resource type="Texture2D" uid="uid://8h5f8ujnbg4y" path="res://assets/Props/pipe_valve_DefaultMaterial_Mixed_AO.png" id="65_upe80"]
-[ext_resource type="Texture2D" uid="uid://c2bev0h6j0wx5" path="res://assets/Props/pipe_valve_DefaultMaterial_Normal_OpenGL.png" id="66_0drd1"]
+[ext_resource type="Texture2D" path="res://assets/Props/pipe_valve_DefaultMaterial_Mixed_AO.png" id="65_upe80"]
+[ext_resource type="Texture2D" path="res://assets/Props/pipe_valve_DefaultMaterial_Normal_OpenGL.png" id="66_0drd1"]
 
 [sub_resource type="Environment" id="Environment_p2iis"]
 background_mode = 1
@@ -954,7 +954,7 @@ blend_shape_mode = 0
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t3xta"]
 emission_enabled = true
 emission = Color(1, 0.72, 0.35, 1)
-emission_energy_multiplier = 6.0
+emission_energy_multiplier = 5.0
 
 [sub_resource type="ORMMaterial3D" id="ORMMaterial3D_mr18f"]
 albedo_texture = ExtResource("34_q3kex")
@@ -1160,7 +1160,7 @@ albedo_color = Color(1, 0.8015225, 0.028700255, 1)
 roughness = 0.5527864
 emission_enabled = true
 emission = Color(1, 0.943856, 0.087201, 1)
-emission_energy_multiplier = 22.899998
+emission_energy_multiplier = 4.0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_c24k3"]
 _surfaces = [{
@@ -1224,7 +1224,7 @@ shadow_mesh = SubResource("ArrayMesh_c24k3")
 albedo_color = Color(0.9098039, 0.6627451, 0.30980393, 1)
 emission_enabled = true
 emission = Color(1, 0.7, 0.3, 1)
-emission_energy_multiplier = 5.0
+emission_energy_multiplier = 4.0
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_pedestal"]
 top_radius = 0.4
