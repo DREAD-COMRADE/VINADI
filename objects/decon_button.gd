@@ -16,6 +16,7 @@ const CHAMBER_MAX := Vector3(138.0,  3.5,  -0.5)
 
 var _activated: bool = false
 var _player_inside: bool = false
+var _was_door_closing: bool = false
 var _game_ui = null
 var _door = null          # TimedChamberDoor (slide_door2)
 var _pulse_time: float = 0.0
@@ -99,6 +100,14 @@ func _is_door_closed() -> bool:
 	return false
 
 
+func _is_door_closing() -> bool:
+	if is_instance_valid(_door):
+		if _door.has_method("is_door_closing"):
+			return _door.is_door_closing()
+		return bool(_door.get("_force_closing"))
+	return false
+
+
 func _player_in_chamber() -> bool:
 	var p := _get_player()
 	if not (p and is_instance_valid(p)):
@@ -131,10 +140,12 @@ func _physics_process(delta: float) -> void:
 		_pulse_time += delta * 4.0
 		_light.light_energy = 2.0 + sin(_pulse_time) * 0.8
 
-	# Check player inside
+	# Check player inside and door closing transition
 	var inside := _player_in_chamber()
-	if inside != _player_inside:
+	var door_closing := _is_door_closing()
+	if inside != _player_inside or door_closing != _was_door_closing:
 		_player_inside = inside
+		_was_door_closing = door_closing
 		_update_prompt()
 
 	# Win only when BOTH conditions are true
@@ -154,7 +165,10 @@ func _update_prompt() -> void:
 		_find_game_ui()
 	if _game_ui and _game_ui.has_method("show_interact_prompt"):
 		if _player_inside and not _is_door_closed():
-			_game_ui.show_interact_prompt(true, "[ E / CLICK ]  SEAL AIRLOCK  ( OR WAIT FOR DOOR TO CLOSE )")
+			if _is_door_closing():
+				_game_ui.show_interact_prompt(true, "AIRLOCK SEALING...")
+			else:
+				_game_ui.show_interact_prompt(true, "[ E / CLICK ]  SEAL AIRLOCK  ( OR WAIT FOR DOOR TO CLOSE )")
 		else:
 			_game_ui.show_interact_prompt(false)
 
@@ -163,7 +177,6 @@ func _activate() -> void:
 	if _activated:
 		return
 	_activated = true
-	print("[DeconChamber] Door sealed, player inside. Triggering DECONTAMINATED.")
 
 	if _cap_mesh:
 		var tw := create_tween()
@@ -202,7 +215,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if is_interact_action or is_key or is_mouse_click:
 		if (_player_inside or _player_in_chamber()) and not _is_door_closed():
+			# Ignore input if the door is already in the process of closing
+			if _is_door_closing():
+				return
 			if is_instance_valid(_door) and _door.has_method("close_door_now"):
 				_door.close_door_now()
+				_was_door_closing = true
 				if _game_ui and _game_ui.has_method("show_interact_prompt"):
-					_game_ui.show_interact_prompt(true, "SEALING AIRLOCK...")
+					_game_ui.show_interact_prompt(true, "AIRLOCK SEALING...")

@@ -36,6 +36,7 @@ var closing_ease: float = 1.5
 var _elapsed: float = 0.0
 var _open_position: Vector3
 var _closed_position: Vector3
+var _force_start_position: Vector3
 var _is_closed: bool = false
 var _force_closing: bool = false
 var _force_close_timer: float = 0.0
@@ -51,6 +52,7 @@ func _ready() -> void:
 	# Set the exact open position using start_position_y on Y axis
 	door_to_move.position.y = start_position_y
 	_open_position = door_to_move.position
+	_force_start_position = _open_position
 
 	# Calculate closed position keeping X and Z unchanged, only changing Y
 	_closed_position = _open_position
@@ -76,9 +78,19 @@ func is_door_closed() -> bool:
 	return _is_closed
 
 
+func is_door_closing() -> bool:
+	if _is_closed:
+		return false
+	if _force_closing:
+		return true
+	var seconds_remaining := game_duration - _elapsed
+	return seconds_remaining <= close_start_seconds_remaining
+
+
 func close_door_now() -> void:
-	if _is_closed or _force_closing:
+	if _is_closed or _force_closing or is_door_closing():
 		return
+	_force_start_position = door_to_move.position if door_to_move else _open_position
 	_force_closing = true
 	_force_close_timer = 0.0
 
@@ -96,7 +108,7 @@ func _process(delta: float) -> void:
 			_force_close_timer += delta
 			var prog := clampf(_force_close_timer / FORCE_CLOSE_DURATION, 0.0, 1.0)
 			var eased := pow(prog, closing_ease)
-			door_to_move.position = _open_position.lerp(_closed_position, eased)
+			door_to_move.position = _force_start_position.lerp(_closed_position, eased)
 			if prog >= 1.0:
 				door_to_move.position = _closed_position
 				_is_closed = true
@@ -121,6 +133,7 @@ func reset_door() -> void:
 	_elapsed = 0.0
 	if door_to_move:
 		door_to_move.position = _open_position
+	_force_start_position = _open_position
 
 
 func _update_door() -> void:
