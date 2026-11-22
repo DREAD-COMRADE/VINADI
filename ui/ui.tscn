@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://cy3q5mrf1hyhj"]
+[gd_scene format=3 uid="uid://c15wvb5ywtte8"]
 
 [ext_resource type="Script" uid="uid://dwmc4h5ohjgw2" path="res://ui/ui.gd" id="1_hud_script"]
 [ext_resource type="FontFile" uid="uid://c3rwer21tqist" path="res://fonts/Rajdhani-SemiBold.ttf" id="2_font"]
