@@ -1,7 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bvi5jbenfoqo8"]
 
-[ext_resource type="Script" path="res://ui/credits.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dly1jk73mi5fk" path="res://ui/credits.gd" id="1_script"]
 [ext_resource type="FontFile" uid="uid://c3rwer21tqist" path="res://fonts/Rajdhani-SemiBold.ttf" id="2_font"]
+[ext_resource type="FontFile" uid="uid://dfj7yo5lx4b77" path="res://fonts/NotoSansTamil_Condensed-SemiBold.ttf" id="3_74u3g"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 36.0
@@ -35,12 +36,12 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
 content_margin_left = 16.0
 content_margin_top = 8.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-bg_color = Color(0.14, 0.14, 0.14, 1)
+bg_color = Color(0.24, 0.24, 0.24, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -51,12 +52,12 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
 content_margin_left = 16.0
 content_margin_top = 8.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-bg_color = Color(0.24, 0.24, 0.24, 1)
+bg_color = Color(0.14, 0.14, 0.14, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -205,9 +206,9 @@ text = "OPERATIVE:  PLAYER"
 [node name="StudioSignature" type="Label" parent="Center/Panel/VBox/Scroll/ContentVBox" unique_id=74182919]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
-theme_override_fonts/font = ExtResource("2_font")
+theme_override_fonts/font = ExtResource("3_74u3g")
 theme_override_font_sizes/font_size = 16
-text = "Dread Comrade Studios"
+text = "எறுழுரு கூடம்"
 horizontal_alignment = 1
 
 [node name="CloseButton" type="Button" parent="Center/Panel/VBox" unique_id=74182920]
