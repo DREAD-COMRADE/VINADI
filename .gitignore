@@ -8,3 +8,5 @@
 *.apk
 *.idsig
 *.aab
+builds/
+*.zip
