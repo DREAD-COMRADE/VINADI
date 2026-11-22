@@ -294,12 +294,8 @@ func trigger_win() -> void:
 		score_res = sm.save_score(time_taken, "DECONTAMINATED")
 
 	if _win_subtitle_lbl:
-		_win_subtitle_lbl.text = "AIRLOCK SEALED IN %0.2f SECONDS" % time_taken
-	if _win_stats_lbl:
-		if score_res.get("is_new_best", false):
-			_win_stats_lbl.text = "★ NEW BEST TIME! ★ — DECONTAMINATION PROTOCOL COMPLETE"
-		else:
-			_win_stats_lbl.text = "AIRLOCK CHAMBER SECURED — DECONTAMINATION PROTOCOL COMPLETE"
+		_win_subtitle_lbl.text = "DOOR SEALED IN %0.2f SECONDS" % time_taken
+		_win_subtitle_lbl.visible = true
 
 	if _win_screen:
 		_win_screen.visible = true
@@ -409,7 +405,7 @@ func _build_popups() -> void:
 	_win_screen = _build_end_screen(
 		root, font,
 		"DECONTAMINATED",
-		"Airlock sealed in time. Pathogen eradicated.",
+		"",
 		Color(0.12, 1.0, 0.45),
 		Color(0.01, 0.05, 0.02, 0.94),
 		"PLAY AGAIN"
@@ -417,7 +413,7 @@ func _build_popups() -> void:
 	_game_over_screen = _build_end_screen(
 		root, font,
 		"CONTAMINATED",
-		"Airlock breach. Airborne pathogen inhaled.",
+		"",
 		Color(1.0, 0.22, 0.22),
 		Color(0.06, 0.01, 0.01, 0.94),
 		"TRY AGAIN"
@@ -545,19 +541,12 @@ func _build_end_screen(
 	sub_lbl.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
 	if font:
 		sub_lbl.add_theme_font_override("font", font)
+	sub_lbl.visible = (subtitle != "")
 	content_box.add_child(sub_lbl)
 
 	var is_win_screen: bool = (title == "DECONTAMINATED")
 	if is_win_screen:
 		_win_subtitle_lbl = sub_lbl
-		var stats_lbl := Label.new()
-		stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		stats_lbl.add_theme_font_size_override("font_size", 18)
-		stats_lbl.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9))
-		if font:
-			stats_lbl.add_theme_font_override("font", font)
-		content_box.add_child(stats_lbl)
-		_win_stats_lbl = stats_lbl
 
 	# Button row: Retry + Credits (win only) + Main Menu
 	var btn_row: HBoxContainer = HBoxContainer.new()
