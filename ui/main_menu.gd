@@ -39,8 +39,14 @@ func _ready() -> void:
 		_setup_button_hover(credits_button)
 
 	if quit_button:
-		quit_button.pressed.connect(_on_quit_pressed)
-		_setup_button_hover(quit_button)
+		if OS.has_feature("web"):
+			quit_button.visible = false
+			if credits_button and play_button:
+				credits_button.focus_neighbor_bottom = credits_button.get_path_to(play_button)
+				play_button.focus_neighbor_top = play_button.get_path_to(credits_button)
+		else:
+			quit_button.pressed.connect(_on_quit_pressed)
+			_setup_button_hover(quit_button)
 
 	# Setup music
 	if music_player:
@@ -132,7 +138,8 @@ func _on_credits_pressed() -> void:
 
 
 func _on_quit_pressed() -> void:
-	get_tree().quit()
+	if not OS.has_feature("web"):
+		get_tree().quit()
 
 
 func _on_music_finished() -> void:
