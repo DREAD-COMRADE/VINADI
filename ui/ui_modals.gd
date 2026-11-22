@@ -235,159 +235,18 @@ static func refresh_scoreboard_data(overlay: Control) -> void:
 # ── Credits Modal ─────────────────────────────────────────────────────────────
 
 static func build_credits_modal(parent: Node, on_close_callback: Callable = Callable()) -> Control:
-	var font := get_font()
-	var overlay := Control.new()
-	overlay.name = "CreditsModal"
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	var credits_scene: PackedScene = load("res://ui/credits.tscn")
+	var overlay: Control = credits_scene.instantiate()
 	overlay.visible = false
-
-	var backdrop := ColorRect.new()
-	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	backdrop.color = Color(0.0, 0.0, 0.0, 0.90)
-	overlay.add_child(backdrop)
-
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(center)
-
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(740, 560)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.03, 0.03, 0.03, 0.98)
-	sb.border_width_left = 2
-	sb.border_width_top = 2
-	sb.border_width_right = 2
-	sb.border_width_bottom = 2
-	sb.border_color = Color(1.0, 1.0, 1.0, 0.9)
-	sb.corner_radius_top_left = 2
-	sb.corner_radius_top_right = 2
-	sb.corner_radius_bottom_right = 2
-	sb.corner_radius_bottom_left = 2
-	sb.content_margin_left = 36
-	sb.content_margin_right = 36
-	sb.content_margin_top = 30
-	sb.content_margin_bottom = 26
-	panel.add_theme_stylebox_override("panel", sb)
-	center.add_child(panel)
-
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 16)
-	panel.add_child(vbox)
-
-	# Header
-	var title := Label.new()
-	title.text = "CREDITS"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 30)
-	title.add_theme_color_override("font_color", Color.WHITE)
-	if font: title.add_theme_font_override("font", font)
-	vbox.add_child(title)
-
-	var sep := ColorRect.new()
-	sep.custom_minimum_size.y = 1
-	sep.color = Color(1.0, 1.0, 1.0, 0.25)
-	vbox.add_child(sep)
-
-	# Content scroll
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	vbox.add_child(scroll)
-
-	var cred_vbox := VBoxContainer.new()
-	cred_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cred_vbox.add_theme_constant_override("separation", 18)
-	scroll.add_child(cred_vbox)
-
-	# GAME DESIGN, ART & DEVELOPMENT
-	_add_credit_section(cred_vbox, font, "GAME DESIGN, ART & DEVELOPMENT", "dreadcomrade")
-
-	# MUSIC
-	_add_credit_section(cred_vbox, font, "MUSIC", "Can Ünal (Redastic)\nMain Menu Theme\nVINADI Theme")
-
-	# ENGINE
-	_add_credit_section(cred_vbox, font, "ENGINE", "Godot Engine, © Godot Engine contributors (MIT License)")
-
-	# SPECIAL THANKS (Player Tribute)
-	var player_box := VBoxContainer.new()
-	player_box.name = "PlayerCreditBox"
-	player_box.add_theme_constant_override("separation", 4)
-	cred_vbox.add_child(player_box)
-	refresh_credits_player_box(player_box, font)
-
-	# Studio Signature
-	var studio_lbl := Label.new()
-	studio_lbl.text = "Dread Comrade Studios"
-	studio_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	studio_lbl.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7, 1.0))
-	studio_lbl.add_theme_font_size_override("font_size", 16)
-	if font: studio_lbl.add_theme_font_override("font", font)
-	cred_vbox.add_child(studio_lbl)
-
-	# Close button
-	var close_btn := create_sci_fi_button("CLOSE", Vector2(180, 42), font)
-	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	close_btn.pressed.connect(func():
-		overlay.visible = false
-		if on_close_callback.is_valid():
-			on_close_callback.call()
-	)
-	vbox.add_child(close_btn)
-
+	if on_close_callback.is_valid():
+		overlay.connect("closed", on_close_callback)
 	parent.add_child(overlay)
 	return overlay
 
 
-static func _add_credit_section(parent: VBoxContainer, font: FontFile, category: String, names: String) -> void:
-	var cat_lbl := Label.new()
-	cat_lbl.text = category
-	cat_lbl.add_theme_color_override("font_color", Color(0.65, 0.65, 0.65, 1.0))
-	cat_lbl.add_theme_font_size_override("font_size", 14)
-	if font: cat_lbl.add_theme_font_override("font", font)
-	parent.add_child(cat_lbl)
-
-	var name_lbl := Label.new()
-	name_lbl.text = names
-	name_lbl.add_theme_color_override("font_color", Color.WHITE)
-	name_lbl.add_theme_font_size_override("font_size", 18)
-	if font: name_lbl.add_theme_font_override("font", font)
-	parent.add_child(name_lbl)
-
-
 static func refresh_credits_player(overlay: Control) -> void:
-	var font := get_font()
-	var player_box := overlay.find_child("PlayerCreditBox", true, false) as VBoxContainer
-	if player_box:
-		refresh_credits_player_box(player_box, font)
-
-
-static func refresh_credits_player_box(player_box: VBoxContainer, font: FontFile) -> void:
-	for child in player_box.get_children():
-		child.queue_free()
-
-	# Only show the player tribute in credits if they have beaten the game and been decontaminated
-	if not ScoreManager.has_won:
-		return
-
-	var p_name: String = ScoreManager.get_player_name().strip_edges()
-	if p_name.is_empty():
-		p_name = "OPERATIVE"
-
-	var cat_lbl := Label.new()
-	cat_lbl.text = "SPECIAL THANKS"
-	cat_lbl.add_theme_color_override("font_color", Color(0.65, 0.65, 0.65, 1.0))
-	cat_lbl.add_theme_font_size_override("font_size", 14)
-	if font: cat_lbl.add_theme_font_override("font", font)
-	player_box.add_child(cat_lbl)
-
-	var tribute_lbl := Label.new()
-	tribute_lbl.text = "Operative: %s, for braving airborne contamination and executing emergency evacuation protocols" % p_name
-	tribute_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tribute_lbl.add_theme_color_override("font_color", Color.WHITE)
-	tribute_lbl.add_theme_font_size_override("font_size", 16)
-	if font: tribute_lbl.add_theme_font_override("font", font)
-	player_box.add_child(tribute_lbl)
+	if overlay and overlay.has_method("refresh"):
+		overlay.refresh()
 
 
 # ── Shared Button Builder (Monochrome / Stark Industrial) ─────────────────────

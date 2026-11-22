@@ -270,10 +270,19 @@ layout_mode = 2
 
 [node name="FooterLabel" type="Label" parent="Margin/VBox/FooterHBox" unique_id=1376930839]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 0.6)
 theme_override_fonts/font = ExtResource("4_ei257")
 theme_override_font_sizes/font_size = 14
-text = "எறுழுரு  studios"
+text = "எறுழுரு கூடம்"
+
+[node name="FooterLabel2" type="Label" parent="Margin/VBox/FooterHBox" unique_id=1376930840]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 14
+text = "Dread Comrade Studios"
+horizontal_alignment = 2
 
 [node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=1921409992]
 unique_name_in_owner = true
