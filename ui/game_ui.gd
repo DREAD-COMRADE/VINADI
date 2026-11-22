@@ -271,8 +271,12 @@ func trigger_win() -> void:
 	if is_paused:
 		toggle_pause(false)
 	game_ended = true
-	ScoreManager.mark_game_won()
 	is_running = false
+
+	var sm = get_node_or_null("/root/ScoreManager")
+	if sm and sm.has_method("mark_game_won"):
+		sm.mark_game_won()
+
 	var players := get_tree().get_nodes_in_group("player")
 	for p in players:
 		if p.has_method("disable_controls"):
@@ -285,11 +289,17 @@ func trigger_win() -> void:
 
 	# Calculate evacuation time
 	var time_taken: float = maxf(0.01, total_time - time_remaining)
+	var score_res: Dictionary = {}
+	if sm and sm.has_method("save_score"):
+		score_res = sm.save_score(time_taken, "DECONTAMINATED")
 
 	if _win_subtitle_lbl:
 		_win_subtitle_lbl.text = "AIRLOCK SEALED IN %0.2f SECONDS" % time_taken
 	if _win_stats_lbl:
-		_win_stats_lbl.text = "AIRLOCK CHAMBER SECURED — DECONTAMINATION PROTOCOL COMPLETE"
+		if score_res.get("is_new_best", false):
+			_win_stats_lbl.text = "★ NEW BEST TIME! ★ — DECONTAMINATION PROTOCOL COMPLETE"
+		else:
+			_win_stats_lbl.text = "AIRLOCK CHAMBER SECURED — DECONTAMINATION PROTOCOL COMPLETE"
 
 	if _win_screen:
 		_win_screen.visible = true
