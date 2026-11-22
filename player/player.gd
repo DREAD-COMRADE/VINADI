@@ -87,7 +87,7 @@
 @export_group("Capsule Heights")
 @export var stand_height:          float = 1.8
 @export var crouch_height:         float = 1.0
-@export var slide_height:          float = 0.85
+@export var slide_height:          float = 0.70
 @export var height_toggle_speed:   float = 10.0
 
 # ── Camera / Mouse ────────────────────────────────────────────────────────────
@@ -573,7 +573,7 @@ func _handle_camera(delta: float) -> void:
 func match_head_y() -> float:
 	match movement_state:
 		MovementState.CROUCH: return 0.4
-		MovementState.SLIDE:  return 0.2
+		MovementState.SLIDE:  return 0.15
 		_:                    return 0.8
 
 
