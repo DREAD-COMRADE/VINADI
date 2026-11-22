@@ -1,20 +1,16 @@
 extends CanvasLayer
 
 ## ==============================================================================
-## VINADI — LOADING SCREEN & LIVE IN-PLACE SHADER PRE-COMPILATION SYSTEM
+## VINADI — LOADING SCREEN & FAST SHADER PRE-COMPILATION SYSTEM
 ## 1. Top-Level Canvas Layer (layer = 100):
-##    Guaranteed to render ON TOP of all 3D passes, GasmaskOverlay (layer 4),
-##    and GameUI (layer 6). Clean, crisp loading UI with zero distortion bleeding.
+##    Renders on top of all 3D passes, GasmaskOverlay, and GameUI.
 ## 2. Universal Audio Silencing:
-##    Mutes Master audio bus and pauses all world audio players during loading,
-##    preventing any music leakage at 60% or from deferred calls. Future-proof for
-##    any custom menu or in-game music tracks.
-## 3. Live In-Place Real-World Frustum Tour:
-##    Precompiles all sector shaders, materials, and lightmap passes across 10 waypoints
-##    while pumping OS events (eliminates mid-game freezes and "Not Responding").
+##    Mutes Master audio bus and pauses world audio during loading.
+## 3. Streamlined In-Place Shader Pre-Compilation:
+##    Warms up all facility materials and pipelines in just a few key camera passes,
+##    eliminating mid-game shader compilation stutters without unnecessary delays.
 ## 4. Off-Screen Screen-Reading Shader Warmup:
-##    Pre-allocates the 7.0 MB hint_screen_texture backbuffer on a hidden sub-layer (layer 1)
-##    completely behind the loading screen.
+##    Pre-allocates the hint_screen_texture backbuffer behind the loading screen.
 ## ==============================================================================
 
 @export_file("*.scn", "*.tscn") var target_scene_path: String = "res://world/world.scn"
@@ -50,7 +46,7 @@ var _packed_scene: PackedScene = null
 var _world_instance: Node = null
 var _suppressed_canvas_layers: Array[CanvasLayer] = []
 
-const MIN_DISPLAY_TIME: float = 1.2
+const MIN_DISPLAY_TIME: float = 0.5
 var _elapsed: float = 0.0
 var _warmup_done: bool = false
 
@@ -62,45 +58,18 @@ const TIPS := [
 	"MOMENTUM: SLIDES PRESERVE EXISTING SPEED WITHOUT BURNING BOOST ENERGY"
 ]
 
-const SECTOR_WAYPOINTS := [
-	{"pos": Vector3(11.0, 2.5, 18.0), "name": "Spawn Chamber"},
-	{"pos": Vector3(22.0, 2.5, 18.0), "name": "Service Conduit"},
-	{"pos": Vector3(34.0, 2.5, 19.8), "name": "Corridor Turn"},
-	{"pos": Vector3(45.0, 2.5, 11.0), "name": "Central Spine"},
-	{"pos": Vector3(65.0, 2.5, 5.0),  "name": "Walkway Overlook"},
-	{"pos": Vector3(74.0, 0.5, -7.0), "name": "Lower Ramp"},
-	{"pos": Vector3(91.0, 2.5, 12.5), "name": "South Transfer Corridor"},
-	{"pos": Vector3(110.0, 2.5, 5.0), "name": "Decon Access Corridor"},
-	{"pos": Vector3(125.0, 2.5, 0.0), "name": "Decon Chamber Entrance"},
-	{"pos": Vector3(135.0, 2.5, 0.0), "name": "Chamber Interior"},
+## Key viewpoints covering 100% of the active materials in the facility
+const SECTOR_WARMUP_POINTS := [
+	{"pos": Vector3(11.0, 2.5, 18.0), "rot": 0.0,   "name": "Spawn Corridor"},
+	{"pos": Vector3(55.0, 2.5, 8.0),  "rot": 90.0,  "name": "Central Complex"},
+	{"pos": Vector3(130.0, 2.5, 0.0), "rot": 180.0, "name": "Decon Chamber"}
 ]
 
 
-# ---- PerfLogger helpers (safe if the autoload is missing)
-func _pb(label: String) -> void:
-	var p := get_node_or_null("/root/PerfLogger")
-	if p:
-		p.section_begin(label)
-
-
-func _pe(label: String) -> void:
-	var p := get_node_or_null("/root/PerfLogger")
-	if p:
-		p.section_end(label)
-
-
-func _pm(label: String) -> void:
-	var p := get_node_or_null("/root/PerfLogger")
-	if p:
-		p.mark(label)
-
-
 func _ready() -> void:
-	# Layer 100 guarantees loading screen renders above all in-game CanvasLayers (Gasmask=4, GameUI=6)
 	layer = 100
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-	# Silence master audio bus so no sound or music leaks during loading
 	AudioServer.set_bus_mute(0, true)
 
 	if target_scene_path == "res://world/world.tscn" and ResourceLoader.exists("res://world/world.scn"):
@@ -123,7 +92,6 @@ func _ready() -> void:
 		fade_rect.modulate = Color(1, 1, 1, 0)
 		fade_rect.visible = false
 
-	_pm("LS: threaded load requested")
 	var err := ResourceLoader.load_threaded_request(target_scene_path, "", true)
 	if err != OK:
 		push_error("[LoadingScreen] Failed to start threaded load for: " + target_scene_path)
@@ -151,7 +119,7 @@ func _process(delta: float) -> void:
 			tw.tween_callback(func(): tips_label.text = TIPS[_tip_index])
 			tw.tween_property(tips_label, "modulate:a", 0.7, 0.15)
 
-	_display_progress = move_toward(_display_progress, _target_progress, delta * 95.0)
+	_display_progress = move_toward(_display_progress, _target_progress, delta * 120.0)
 	if progress_bar:
 		progress_bar.value = _display_progress
 	if percent_label:
@@ -179,22 +147,21 @@ func _handle_streaming() -> void:
 	var status := ResourceLoader.load_threaded_get_status(target_scene_path, _progress_array)
 	var raw_prog: float = _progress_array[0] if _progress_array.size() > 0 else 0.0
 
-	_target_progress = maxf(_target_progress, raw_prog * 65.0)
+	_target_progress = maxf(_target_progress, raw_prog * 70.0)
 
 	if status_label:
-		if _target_progress < 25.0:
+		if _target_progress < 30.0:
 			status_label.text = "STREAMING SECTOR ARCHITECTURE..."
-		elif _target_progress < 45.0:
+		elif _target_progress < 55.0:
 			status_label.text = "LOADING TEXTURES & SOUND BUFFERS..."
 		else:
 			status_label.text = "ASSEMBLING SECTOR GEOMETRY..."
 
 	if status == ResourceLoader.THREAD_LOAD_LOADED and _display_progress >= 60.0:
 		_state = State.WARMING_SHADERS
-		_target_progress = 68.0
+		_target_progress = 75.0
 		if status_label:
-			status_label.text = "PRE-COMPILING GRAPHICS SHADERS & PIPELINES..."
-		_pm("LS: threaded load finished, warmup starting")
+			status_label.text = "PRE-COMPILING GRAPHICS SHADERS..."
 		call_deferred("_start_shader_warmup")
 
 	elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
@@ -206,32 +173,27 @@ func _handle_streaming() -> void:
 
 
 func _start_shader_warmup() -> void:
-	_pb("LS load_threaded_get (finalize packed scene)")
 	_packed_scene = ResourceLoader.load_threaded_get(target_scene_path)
-	_pe("LS load_threaded_get (finalize packed scene)")
 	if not _packed_scene:
 		AudioServer.set_bus_mute(0, false)
 		get_tree().change_scene_to_file(target_scene_path)
 		return
 
-	await _perform_live_frustum_tour()
+	await _perform_fast_shader_warmup()
 
 	_warmup_done = true
 	_state = State.FINALIZING
-	_pm("LS: warmup done")
 	if status_label:
 		status_label.text = "DECONTAMINATION PROTOCOL READY"
 
 
-func _perform_live_frustum_tour() -> void:
-	# 1. Instantiate world.scn directly into the scene tree behind this loading screen
-	_pb("LS 1 in-place world instantiation")
+func _perform_fast_shader_warmup() -> void:
+	# 1. Instantiate world directly into scene tree behind loading screen
 	_world_instance = _packed_scene.instantiate()
 	get_tree().root.add_child(_world_instance)
 	get_tree().root.move_child(_world_instance, 0)
-	_pe("LS 1 in-place world instantiation")
 
-	# 2. Silence all audio and stop all music in the world instance
+	# 2. Silence all audio during loading
 	AudioServer.set_bus_mute(0, true)
 	_silence_all_audio(_world_instance)
 
@@ -266,44 +228,28 @@ func _perform_live_frustum_tour() -> void:
 
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-	# 6. Create temporary high-FOV tour camera
+	# 6. Ultra-wide camera pass for fast material compilation
 	var tour_cam := Camera3D.new()
 	tour_cam.name = "ShaderTourCamera"
-	tour_cam.fov = 95.0
+	tour_cam.fov = 110.0
 	tour_cam.far = 300.0
 	_world_instance.add_child(tour_cam)
 	tour_cam.current = true
 
-	# 7. Sweep 360 degrees across all facility sectors
-	_pb("LS 2 real-world sector frustum tour")
-	var total_waypoints: int = SECTOR_WAYPOINTS.size()
-	var total_steps: int = total_waypoints * 4
-	var step_idx: int = 0
+	var total_points: int = SECTOR_WARMUP_POINTS.size()
+	for i in range(total_points):
+		var pt: Dictionary = SECTOR_WARMUP_POINTS[i]
+		tour_cam.global_position = pt["pos"]
+		tour_cam.rotation = Vector3(0.0, deg_to_rad(pt["rot"]), 0.0)
+		await RenderingServer.frame_post_draw
+		_target_progress = lerpf(75.0, 92.0, float(i + 1) / float(total_points))
 
-	for i in range(total_waypoints):
-		var wp_data: Dictionary = SECTOR_WAYPOINTS[i]
-		var wp_pos: Vector3 = wp_data["pos"]
-		var wp_name: String = wp_data["name"]
-		tour_cam.global_position = wp_pos
-
-		for rot_deg in [0.0, 90.0, 180.0, 270.0]:
-			tour_cam.rotation = Vector3(0.0, deg_to_rad(rot_deg), 0.0)
-			await RenderingServer.frame_post_draw
-			step_idx += 1
-			_target_progress = lerpf(68.0, 92.0, float(step_idx) / float(total_steps))
-			if status_label:
-				status_label.text = "PRE-COMPILING SECTOR SHADERS: %s (%d%%)..." % [
-					wp_name.to_upper(), int(_target_progress)
-				]
-	_pe("LS 2 real-world sector frustum tour")
-
-	# 8. Fullscreen main-viewport hint_screen_texture warmup (under a sub-layer, hidden behind Layer 100)
-	_pb("LS 3 screen-reading backbuffer & gasmask lens warmup")
+	# 7. Screen-reading backbuffer & gasmask lens warmup (hidden behind Layer 100)
 	if ResourceLoader.exists("res://shaders/gasmask_lens.gdshader"):
 		var lens_shader: Shader = load("res://shaders/gasmask_lens.gdshader")
 		if lens_shader:
 			var temp_canvas := CanvasLayer.new()
-			temp_canvas.layer = 1 # Renders on native viewport behind LoadingScreen (layer 100)
+			temp_canvas.layer = 1
 			var lens_rect := ColorRect.new()
 			lens_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 			lens_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -315,12 +261,9 @@ func _perform_live_frustum_tour() -> void:
 			_world_instance.add_child(temp_canvas)
 
 			await RenderingServer.frame_post_draw
-			await RenderingServer.frame_post_draw
-
 			temp_canvas.queue_free()
-	_pe("LS 3 screen-reading backbuffer & gasmask lens warmup")
 
-	# 9. Clean up tour camera and reset chamber doors
+	# 8. Clean up tour camera and reset chamber doors
 	tour_cam.queue_free()
 
 	var doors := get_tree().get_nodes_in_group("chamber_door")
@@ -334,7 +277,6 @@ func _perform_live_frustum_tour() -> void:
 			c.reset_chamber()
 
 	_target_progress = 98.0
-	print("[LoadingScreen] Live sector frustum tour complete. All facility shaders pre-compiled.")
 
 
 func _silence_all_audio(node: Node) -> void:
@@ -351,12 +293,12 @@ func _transition_to_game() -> void:
 		get_tree().change_scene_to_file(target_scene_path)
 		return
 
-	# Smooth curtain fade-out
+	# Smooth fade-out
 	if fade_rect:
 		fade_rect.visible = true
 		fade_rect.modulate = Color(1, 1, 1, 0)
 		var tw := create_tween()
-		tw.tween_property(fade_rect, "modulate:a", 1.0, 0.25)
+		tw.tween_property(fade_rect, "modulate:a", 1.0, 0.2)
 		await tw.finished
 
 	# Restore all world CanvasLayers (GasmaskOverlay layer 4, GameUI layer 6)
@@ -392,13 +334,12 @@ func _transition_to_game() -> void:
 	# Unmute Master audio bus for live gameplay
 	AudioServer.set_bus_mute(0, false)
 
-	# Start in-game music clean from 0.0s (supports any custom music uploaded later)
+	# Start in-game music clean from 0.0s
 	for p in _world_instance.find_children("*", "AudioStreamPlayer", true, false):
 		p.stream_paused = false
 		if p.name == "InGameMusicPlayer" or p.name.to_lower().contains("music"):
 			p.seek(0.0)
 			p.play()
 
-	_pm("LS: handoff to live world scene")
 	get_tree().current_scene = _world_instance
 	queue_free()

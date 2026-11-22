@@ -156,12 +156,6 @@ var max_health: float = 100.0
 @export var max_gas_mask_durability: float = 100.0
 
 
-# Debug overrides (toggled via DebugPanel)
-var god_mode:               bool  = false
-var no_fall_damage:         bool  = false
-var debug_speed_multiplier: float = 1.0
-
-
 var is_riding_trolley: bool = false
 
 
@@ -525,8 +519,6 @@ func _handle_movement(delta: float) -> void:
 
 	if is_boosting:
 		current_speed = boost_speed
-
-	current_speed *= debug_speed_multiplier
 
 	# ── APPLY MOVEMENT ────────────────────────────────────────────────────────
 	var direction := (
