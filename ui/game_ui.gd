@@ -11,12 +11,14 @@ signal player_won
 signal player_lost
 
 @export var total_time: float = 20.0
+@export var disable_timer: bool = true
 
 var time_remaining: float
 var is_running: bool = false
 var game_ended: bool = false
 var freeze_timer: bool = false
 var is_paused: bool = false
+var _elapsed_time: float = 0.0
 
 # References
 var _hud: VINADI_UI = null
@@ -220,17 +222,29 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if not is_running or game_ended or freeze_timer or is_paused:
+	if not is_running or game_ended or is_paused:
 		return
 
-	time_remaining = max(0.0, time_remaining - delta)
+	_elapsed_time += delta
+
+	if not disable_timer and not freeze_timer:
+		time_remaining = max(0.0, time_remaining - delta)
+	else:
+		time_remaining = total_time
 
 	if _hud:
-		_hud.set_countdown(time_remaining, total_time)
+		if disable_timer:
+			if _hud.timer_digits:
+				_hud.timer_digits.text = "FREE ROAM"
+			if _hud.timer_bar:
+				_hud.timer_bar.max_value = total_time
+				_hud.timer_bar.value = total_time
+		else:
+			_hud.set_countdown(time_remaining, total_time)
 		_sync_gas_mask_hud()
 		_sync_boost_hud()
 
-	if time_remaining <= 0.0:
+	if not disable_timer and time_remaining <= 0.0:
 		# Safety check: if player is safely inside decontamination chamber, complete win!
 		var decon := get_tree().get_nodes_in_group("decon_chamber")
 		for d in decon:
@@ -288,7 +302,7 @@ func trigger_win() -> void:
 		tw.tween_callback(_bg_music_player.stop)
 
 	# Calculate evacuation time
-	var time_taken: float = maxf(0.01, total_time - time_remaining)
+	var time_taken: float = maxf(0.01, _elapsed_time if disable_timer else (total_time - time_remaining))
 	var score_res: Dictionary = {}
 	if sm and sm.has_method("save_score"):
 		score_res = sm.save_score(time_taken, "DECONTAMINATED")

@@ -83,6 +83,8 @@ func is_door_closing() -> bool:
 		return false
 	if _force_closing:
 		return true
+	if _game_ui and is_instance_valid(_game_ui) and _game_ui.get("disable_timer"):
+		return false
 	var seconds_remaining := game_duration - _elapsed
 	return seconds_remaining <= close_start_seconds_remaining
 
@@ -116,6 +118,10 @@ func _process(delta: float) -> void:
 		return
 
 	if _game_ui and is_instance_valid(_game_ui):
+		if _game_ui.get("disable_timer"):
+			_elapsed = 0.0
+			_update_door()
+			return
 		var total_t: float = float(_game_ui.get("total_time"))
 		var rem_t: float = float(_game_ui.get("time_remaining"))
 		game_duration = total_t
