@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const TouchHelper = preload("res://core/touch_helper.gd")
+
 ## ==============================================================================
 ## VINADI — LOADING SCREEN & FAST SHADER PRE-COMPILATION SYSTEM
 ## 1. Top-Level Canvas Layer (layer = 100):
@@ -87,7 +89,10 @@ func _ready() -> void:
 	if status_label:
 		status_label.text = "INITIALIZING SYSTEM THREADS..."
 	if tips_label:
-		tips_label.text = TIPS[0]
+		if TouchHelper.is_touch_active():
+			tips_label.text = "TOUCH: PUSH LEFT STICK TO SPRINT · SWIPE RIGHT TO LOOK · BOOST + SLIDE"
+		else:
+			tips_label.text = TIPS[0]
 	if fade_rect:
 		fade_rect.modulate = Color(1, 1, 1, 0)
 		fade_rect.visible = false
@@ -319,7 +324,7 @@ func _transition_to_game() -> void:
 			pcam.current = true
 		if player.has_method("enable_controls"):
 			player.enable_controls()
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if TouchHelper.is_touch_active() else Input.MOUSE_MODE_CAPTURED
 
 	# Restore match countdown timer and HUD
 	var game_ui: Node = _world_instance.find_child("GameUI", true, false)

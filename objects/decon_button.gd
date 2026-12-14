@@ -1,5 +1,7 @@
 extends Node3D
 
+const TouchHelper = preload("res://core/touch_helper.gd")
+
 # ==============================================================================
 # DECONTAMINATION CHAMBER TRIGGER
 #
@@ -167,6 +169,8 @@ func _update_prompt() -> void:
 		if _player_inside and not _is_door_closed():
 			if _is_door_closing():
 				_game_ui.show_interact_prompt(true, "AIRLOCK SEALING...")
+			elif TouchHelper.is_touch_active():
+				_game_ui.show_interact_prompt(true, "TAP [ SEAL AIRLOCK ]  ( OR WAIT FOR DOOR TO CLOSE )")
 			else:
 				_game_ui.show_interact_prompt(true, "[ E / CLICK ]  SEAL AIRLOCK  ( OR WAIT FOR DOOR TO CLOSE )")
 		else:
@@ -210,7 +214,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.physical_keycode == KEY_E or event.physical_keycode == KEY_F:
 			is_key = true
 	var is_mouse_click := false
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	if not TouchHelper.is_touch_active() and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		is_mouse_click = true
 
 	if is_interact_action or is_key or is_mouse_click:

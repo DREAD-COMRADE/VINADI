@@ -1,9 +1,11 @@
 extends CanvasLayer
 
 const UIModals = preload("res://ui/ui_modals.gd")
+const TouchHelper = preload("res://core/touch_helper.gd")
+const MobileControlsScene = preload("res://ui/mobile_controls.tscn")
 
 # ==============================================================================
-# VINADI â€” GAMEPLAY CONTROLLER & EVENT COORDINATOR
+# VINADI — GAMEPLAY CONTROLLER & EVENT COORDINATOR
 # Drives 20s countdown, level win/loss screens, pause menu, interact prompts, and HUD.
 # ==============================================================================
 
@@ -11,7 +13,7 @@ signal player_won
 signal player_lost
 
 @export var total_time: float = 20.0
-@export var disable_timer: bool = true
+@export var disable_timer: bool = false
 
 var time_remaining: float
 var is_running: bool = false
@@ -24,6 +26,7 @@ var _elapsed_time: float = 0.0
 var _hud: VINADI_UI = null
 var _cached_player: CharacterBody3D = null
 var _interact_prompt: Label
+var _mobile_controls: Control = null
 var _win_screen: Control
 var _game_over_screen: Control
 var _pause_screen: Control
@@ -37,6 +40,7 @@ var _bg_music_player: AudioStreamPlayer = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().quit_on_go_back = false
 	add_to_group("game_ui")
 	layer = 6
 	time_remaining = total_time
@@ -45,6 +49,14 @@ func _ready() -> void:
 	call_deferred("_setup_music")
 	_build_popups()
 	is_running = true
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _credits_modal and _credits_modal.visible:
+			_credits_modal.visible = false
+		elif not game_ended:
+			toggle_pause()
 
 
 func _create_entry_fade_curtain() -> void:
@@ -276,7 +288,7 @@ func toggle_pause(force_state = null) -> void:
 	if is_paused:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if TouchHelper.is_touch_active() else Input.MOUSE_MODE_CAPTURED
 
 
 func trigger_win() -> void:
@@ -377,7 +389,7 @@ func reset_game() -> void:
 	for c in get_tree().get_nodes_in_group("decon_chamber"):
 		if c.has_method("reset_chamber"):
 			c.reset_chamber()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if TouchHelper.is_touch_active() else Input.MOUSE_MODE_CAPTURED
 
 
 # ==============================================================================
@@ -392,6 +404,13 @@ func _build_popups() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+
+	# Mobile / Touch FPS Controls (auto-shows on Android, iOS, Mobile Web, and Touchscreens)
+	if MobileControlsScene:
+		_mobile_controls = MobileControlsScene.instantiate()
+		if _mobile_controls.has_method("setup"):
+			_mobile_controls.call("setup", self)
+		root.add_child(_mobile_controls)
 
 	# Interaction prompt: [ E ] / CLICK  DECONTAMINATE
 	_interact_prompt = Label.new()

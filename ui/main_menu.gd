@@ -1,6 +1,7 @@
 extends Control
 
 const UIModals = preload("res://ui/ui_modals.gd")
+const TouchHelper = preload("res://core/touch_helper.gd")
 
 ## ==============================================================================
 ## VINADI — MAIN MENU CONTROLLER
@@ -25,6 +26,7 @@ var _credits_modal: Control = null
 
 
 func _ready() -> void:
+	get_tree().quit_on_go_back = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	_setup_callsign_and_play()
@@ -65,6 +67,7 @@ func _setup_callsign_and_play() -> void:
 	name_input.max_length = 20
 	name_input.text = current_name
 	name_input.text_changed.connect(_on_name_changed)
+	name_input.gui_input.connect(_on_name_input_gui_input)
 	name_input.text_submitted.connect(func(_new_text: String):
 		if play_button and not play_button.disabled:
 			play_button.grab_focus()
@@ -135,6 +138,37 @@ func _on_credits_pressed() -> void:
 	else:
 		UIModals.refresh_credits_player(_credits_modal)
 	_credits_modal.visible = true
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if _credits_modal and _credits_modal.visible:
+			_credits_modal.visible = false
+		elif not OS.has_feature("web"):
+			get_tree().quit()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		TouchHelper.notify_screen_touch()
+
+
+func _on_name_input_gui_input(event: InputEvent) -> void:
+	if not TouchHelper.is_mobile_web():
+		return
+	var tapped := false
+	if event is InputEventScreenTouch and event.pressed:
+		tapped = true
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		tapped = true
+	if tapped and not DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		var cur_safe := name_input.text.replace("\\", "").replace("'", "")
+		var js := "window.prompt('ENTER OPERATIVE CALLSIGN (2-20 CHARS):', '%s')" % cur_safe
+		var res = JavaScriptBridge.eval(js, true)
+		if res != null:
+			var entered := str(res).strip_edges().left(20)
+			name_input.text = entered
+			_on_name_changed(entered)
 
 
 func _on_quit_pressed() -> void:

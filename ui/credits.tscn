@@ -165,9 +165,10 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 18
-text = "Can Ünal (Redastic)
+text = "Saymon Martinelli (S_playsMusic)
 Main Menu Theme
-VINADI Theme"
+VINADI Theme
+https://www.saymonmartinelli.com/"
 
 [node name="EngineHeader" type="Label" parent="Center/Panel/VBox/Scroll/ContentVBox" unique_id=74182914]
 layout_mode = 2

@@ -1,5 +1,7 @@
 ﻿extends CharacterBody3D
 
+const TouchHelper = preload("res://core/touch_helper.gd")
+
 # ==============================================================================
 # VINADI – FPP CHARACTER CONTROLLER
 # Movements: Walk · Sprint · Boost Sprint · Jump (with sprint-jump boost) · Crouch · Slide
@@ -93,6 +95,7 @@
 # ── Camera / Mouse ────────────────────────────────────────────────────────────
 @export_group("Camera")
 @export var mouse_sensitivity:     float = 0.002
+@export var touch_sensitivity:     float = 0.0045
 
 # ── Camera Bob ────────────────────────────────────────────────────────────────
 @export_group("Camera Bob")
@@ -188,7 +191,7 @@ func is_control_disabled() -> bool:
 # ==============================================================================
 func _ready() -> void:
 	add_to_group("player")
-	Input.mouse_mode    = Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if TouchHelper.is_touch_active() else Input.MOUSE_MODE_CAPTURED
 
 	# Enhanced collision safe margin prevents tunneling through thin 1mm floor geometry
 	safe_margin         = 0.05
@@ -216,10 +219,27 @@ func _ready() -> void:
 
 
 # ==============================================================================
-# INPUT  (mouse-look + one-shot actions)
+# INPUT  (mouse-look + touch-look + one-shot actions)
 # ==============================================================================
-func _unhandled_input(event: InputEvent) -> void:
+func apply_touch_look(relative: Vector2) -> void:
 	if is_control_disabled():
+		return
+	mouse_input = relative
+	rotate_y(-relative.x * touch_sensitivity)
+	head.rotate_x(-relative.y * touch_sensitivity)
+	head.rotation.x = clamp(head.rotation.x, deg_to_rad(-80), deg_to_rad(80))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		TouchHelper.notify_screen_touch()
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+	if is_control_disabled():
+		return
+
+	if TouchHelper.is_touch_active():
 		return
 
 	# ── Mouse look ────────────────────────────────────────────────────────────
