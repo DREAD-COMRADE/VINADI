@@ -95,7 +95,8 @@ const TouchHelper = preload("res://core/touch_helper.gd")
 # ── Camera / Mouse ────────────────────────────────────────────────────────────
 @export_group("Camera")
 @export var mouse_sensitivity:     float = 0.002
-@export var touch_sensitivity:     float = 0.0045
+@export var touch_sensitivity:     float = 0.0042
+@export var touch_pitch_ratio:     float = 0.58
 
 # ── Camera Bob ────────────────────────────────────────────────────────────────
 @export_group("Camera Bob")
@@ -224,9 +225,10 @@ func _ready() -> void:
 func apply_touch_look(relative: Vector2) -> void:
 	if is_control_disabled():
 		return
-	mouse_input = relative
-	rotate_y(-relative.x * touch_sensitivity)
-	head.rotate_x(-relative.y * touch_sensitivity)
+	var clamped_rel := relative.limit_length(100.0)
+	mouse_input = clamped_rel
+	rotate_y(-clamped_rel.x * touch_sensitivity)
+	head.rotate_x(-clamped_rel.y * touch_sensitivity * touch_pitch_ratio)
 	head.rotation.x = clamp(head.rotation.x, deg_to_rad(-80), deg_to_rad(80))
 
 

@@ -199,7 +199,7 @@ text = "SPECIAL THANKS"
 [node name="PlayerNameLabel" type="Label" parent="Center/Panel/VBox/Scroll/ContentVBox/PlayerCreditBox" unique_id=74182918]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.12, 1, 0.45, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 18
 text = "OPERATIVE:  PLAYER"

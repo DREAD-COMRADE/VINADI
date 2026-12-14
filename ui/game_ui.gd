@@ -281,6 +281,7 @@ func toggle_pause(force_state = null) -> void:
 		is_paused = not is_paused
 
 	get_tree().paused = is_paused
+	_set_all_music_paused(is_paused)
 
 	if _pause_screen:
 		_pause_screen.visible = is_paused
@@ -508,6 +509,7 @@ func _build_pause_screen(parent: Control, font: FontFile) -> Control:
 
 	var restart_btn := _create_sci_fi_button("RESTART", Vector2(250, 52), font)
 	restart_btn.pressed.connect(func():
+		_set_all_music_paused(false)
 		get_tree().paused = false
 		Engine.time_scale = 1.0
 		get_tree().reload_current_scene()
@@ -516,6 +518,7 @@ func _build_pause_screen(parent: Control, font: FontFile) -> Control:
 
 	var menu_btn := _create_sci_fi_button("MAIN MENU", Vector2(250, 52), font)
 	menu_btn.pressed.connect(func():
+		_set_all_music_paused(false)
 		get_tree().paused = false
 		Engine.time_scale = 1.0
 		get_tree().change_scene_to_file("res://ui/main_menu.tscn")
@@ -524,6 +527,16 @@ func _build_pause_screen(parent: Control, font: FontFile) -> Control:
 
 	parent.add_child(overlay)
 	return overlay
+
+
+func _set_all_music_paused(paused_state: bool) -> void:
+	if is_instance_valid(_bg_music_player):
+		_bg_music_player.stream_paused = paused_state
+	if get_tree() and get_tree().root:
+		for p in get_tree().root.find_children("*", "AudioStreamPlayer", true, false):
+			p.stream_paused = paused_state
+		for p3 in get_tree().root.find_children("*", "AudioStreamPlayer3D", true, false):
+			p3.stream_paused = paused_state
 
 
 func _build_end_screen(

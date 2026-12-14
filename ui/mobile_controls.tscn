@@ -5,95 +5,63 @@
 [ext_resource type="FontFile" uid="uid://c3rwer21tqist" path="res://fonts/Rajdhani-SemiBold.ttf" id="3_font"]
 [ext_resource type="Texture2D" uid="uid://s88dv25qp63u" path="res://assets/UI/sprint.png" id="4_sprint_icon"]
 
-[sub_resource type="StyleBoxFlat" id="SB_pad_idle"]
+[sub_resource type="StyleBoxFlat" id="SB_pad_bw"]
 content_margin_left = 8.0
 content_margin_top = 8.0
 content_margin_right = 8.0
 content_margin_bottom = 8.0
-bg_color = Color(0.04, 0.05, 0.07, 0.68)
+bg_color = Color(0.02, 0.02, 0.02, 0.78)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(1, 1, 1, 0.55)
+border_color = Color(1, 1, 1, 0.72)
 corner_radius_top_left = 48
 corner_radius_top_right = 48
 corner_radius_bottom_right = 48
 corner_radius_bottom_left = 48
 
-[sub_resource type="StyleBoxFlat" id="SB_pad_boost"]
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-bg_color = Color(0.04, 0.06, 0.09, 0.72)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.24, 0.78, 1, 0.92)
-corner_radius_top_left = 48
-corner_radius_top_right = 48
-corner_radius_bottom_right = 48
-corner_radius_bottom_left = 48
-
-[sub_resource type="StyleBoxFlat" id="SB_pill"]
-content_margin_left = 12.0
-content_margin_top = 5.0
-content_margin_right = 12.0
-content_margin_bottom = 5.0
-bg_color = Color(0.04, 0.05, 0.07, 0.72)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.24, 0.78, 1, 0.9)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="SB_pause"]
+[sub_resource type="StyleBoxFlat" id="SB_pause_bw"]
 content_margin_left = 14.0
 content_margin_top = 6.0
 content_margin_right = 14.0
 content_margin_bottom = 6.0
-bg_color = Color(0.03, 0.04, 0.06, 0.72)
+bg_color = Color(0.02, 0.02, 0.02, 0.78)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(1, 1, 1, 0.55)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxFlat" id="SB_interact"]
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 18.0
-content_margin_bottom = 10.0
-bg_color = Color(0.02, 0.14, 0.06, 0.88)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.12, 1, 0.45, 0.98)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="SB_bar_bg"]
-bg_color = Color(0.1, 0.14, 0.18, 0.8)
+border_color = Color(1, 1, 1, 0.72)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="SB_bar_fill"]
-bg_color = Color(0.24, 0.78, 1, 0.95)
+[sub_resource type="StyleBoxFlat" id="SB_interact_bw"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.02, 0.02, 0.02, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="SB_bar_bg_bw"]
+bg_color = Color(0.18, 0.18, 0.18, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="SB_bar_fill_bw"]
+bg_color = Color(1, 1, 1, 0.96)
 corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
@@ -111,45 +79,26 @@ script = ExtResource("1_mc_script")
 
 [node name="VirtualJoystick" parent="." instance=ExtResource("2_vjoy")]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.76)
-layout_mode = 1
-offset_left = 20.0
-offset_top = -300.0
-offset_right = 410.0
-offset_bottom = -12.0
-mouse_filter = 2
-pressed_color = Color(0.24, 0.78, 1, 0.98)
-deadzone_size = 10.0
-clampzone_size = 72.0
-joystick_mode = 2
-action_left = "move_left"
-action_right = "move_right"
-action_up = "move_forward"
-action_down = "move_back"
-
-[node name="SprintModePad" type="PanelContainer" parent="."]
-unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.82)
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 36.0
-offset_top = -346.0
-offset_right = 178.0
-offset_bottom = -310.0
+offset_top = -224.0
+offset_right = 224.0
+offset_bottom = -36.0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("SB_pill")
-
-[node name="SprintModeLabel" type="Label" parent="SprintModePad"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.88, 0.96, 1, 0.95)
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 14
-text = "SPRINT: AUTO"
-horizontal_alignment = 1
-vertical_alignment = 1
+pressed_color = Color(1, 1, 1, 1)
+deadzone_size = 6.0
+clampzone_size = 48.0
+grab_radius_multiplier = 1.45
+joystick_mode = 0
+action_left = "move_left"
+action_right = "move_right"
+action_up = "move_forward"
+action_down = "move_back"
 
 [node name="PausePad" type="PanelContainer" parent="."]
 unique_name_in_owner = true
@@ -163,11 +112,11 @@ offset_right = 48.0
 offset_bottom = 68.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("SB_pause")
+theme_override_styles/panel = SubResource("SB_pause_bw")
 
 [node name="PauseLabel" type="Label" parent="PausePad"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.92)
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 16
 text = "||  PAUSE"
@@ -184,17 +133,17 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -134.0
-offset_top = -152.0
+offset_top = -148.0
 offset_right = -38.0
-offset_bottom = -56.0
+offset_bottom = -52.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("SB_pad_idle")
+theme_override_styles/panel = SubResource("SB_pad_bw")
 
 [node name="JumpLabel" type="Label" parent="JumpPad"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.96)
+theme_override_colors/font_color = Color(1, 1, 1, 0.98)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 20
 text = "JUMP"
@@ -203,26 +152,26 @@ vertical_alignment = 1
 
 [node name="SlidePad" type="PanelContainer" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(90, 90)
+custom_minimum_size = Vector2(92, 92)
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -248.0
+offset_left = -250.0
 offset_top = -124.0
 offset_right = -158.0
-offset_bottom = -34.0
+offset_bottom = -32.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("SB_pad_idle")
+theme_override_styles/panel = SubResource("SB_pad_bw")
 
 [node name="SlideLabel" type="Label" parent="SlidePad"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.96)
+theme_override_colors/font_color = Color(1, 1, 1, 0.98)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 18
 text = "SLIDE"
@@ -238,14 +187,14 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -172.0
-offset_top = -268.0
-offset_right = -76.0
-offset_bottom = -172.0
+offset_left = -176.0
+offset_top = -264.0
+offset_right = -80.0
+offset_bottom = -168.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("SB_pad_boost")
+theme_override_styles/panel = SubResource("SB_pad_bw")
 
 [node name="VBox" type="VBoxContainer" parent="BoostPad"]
 layout_mode = 2
@@ -264,7 +213,7 @@ stretch_mode = 5
 
 [node name="BoostLabel" type="Label" parent="BoostPad/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.9, 1, 0.98)
+theme_override_colors/font_color = Color(1, 1, 1, 0.98)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 16
 text = "BOOST"
@@ -276,8 +225,8 @@ custom_minimum_size = Vector2(54, 4)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
-theme_override_styles/background = SubResource("SB_bar_bg")
-theme_override_styles/fill = SubResource("SB_bar_fill")
+theme_override_styles/background = SubResource("SB_bar_bg_bw")
+theme_override_styles/fill = SubResource("SB_bar_fill_bw")
 value = 100.0
 show_percentage = false
 
@@ -297,11 +246,11 @@ offset_bottom = 24.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("SB_interact")
+theme_override_styles/panel = SubResource("SB_interact_bw")
 
 [node name="InteractLabel" type="Label" parent="InteractPad"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.12, 1, 0.45, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 20
 text = "[ SEAL AIRLOCK ]"
