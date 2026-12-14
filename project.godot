@@ -13,6 +13,9 @@ config_version=5
 config/name="VINADI"
 run/main_scene="res://ui/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/image="res://assets/UI/vinadi icon.png"
+config/icon="res://assets/UI/vinadi_icon_512.png"
 
 [autoload]
 
