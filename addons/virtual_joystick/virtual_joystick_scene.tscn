@@ -1,36 +1,56 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://addons/virtual_joystick/virtual_joystick.gd" id="1_8x4dy"]
 [ext_resource type="Texture2D" path="res://addons/virtual_joystick/textures/joystick_base_outline.png" id="2_jhjs2"]
 [ext_resource type="Texture2D" path="res://addons/virtual_joystick/textures/joystick_tip_arrows.png" id="3_3etdg"]
+[ext_resource type="FontFile" uid="uid://c3rwer21tqist" path="res://fonts/Rajdhani-SemiBold.ttf" id="4_font"]
 
 [node name="Virtual Joystick" type="Control"]
 layout_mode = 3
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 36.0
-offset_top = -224.0
-offset_right = 224.0
-offset_bottom = -36.0
+offset_left = 140.0
+offset_top = -270.0
+offset_right = 300.0
+offset_bottom = -110.0
 grow_vertical = 0
 mouse_filter = 2
 script = ExtResource("1_8x4dy")
 
+[node name="SprintChevron" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0.28)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -24.0
+offset_top = -26.0
+offset_right = 24.0
+offset_bottom = -2.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 16
+text = "▲"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Base" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.72)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -84.0
-offset_top = -84.0
-offset_right = 84.0
-offset_bottom = 84.0
+offset_left = -76.0
+offset_top = -76.0
+offset_right = 76.0
+offset_bottom = 76.0
 grow_horizontal = 2
 grow_vertical = 2
-pivot_offset = Vector2(84, 84)
+pivot_offset = Vector2(76, 76)
 mouse_filter = 2
 mouse_force_pass_scroll_events = false
 texture = ExtResource("2_jhjs2")
@@ -38,20 +58,20 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Tip" type="TextureRect" parent="Base"]
-modulate = Color(1, 1, 1, 0.85)
+modulate = Color(1, 1, 1, 0.9)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -38.0
-offset_top = -38.0
-offset_right = 38.0
-offset_bottom = 38.0
+offset_left = -33.0
+offset_top = -33.0
+offset_right = 33.0
+offset_bottom = 33.0
 grow_horizontal = 2
 grow_vertical = 2
-pivot_offset = Vector2(38, 38)
+pivot_offset = Vector2(33, 33)
 mouse_filter = 2
 texture = ExtResource("3_3etdg")
 expand_mode = 1
